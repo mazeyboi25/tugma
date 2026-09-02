@@ -4,11 +4,22 @@ import PageTransition from "./components/motion/PageTransition";
 import ForYouPage from "./pages/ForYouPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
+import SavedPage from "./pages/SavedPage";
+import DiscoverPage from "./pages/DiscoverPage";
+
 function renderPage(activePage) {
   if (activePage === "For you") {
     return <ForYouPage />;
   }
 
+  if (activePage === "Saved") {
+  return <SavedPage />;
+  }
+
+  if (activePage === "Discover") {
+  return <DiscoverPage />;
+  } 
+  
   return (
     <PlaceholderPage
       title={activePage}

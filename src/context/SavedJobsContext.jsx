@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -7,13 +8,10 @@ import {
 
 const SavedJobsContext = createContext(null);
 
-export function SavedJobsProvider({
-  children,
-}) {
-  const [savedJobIds, setSavedJobIds] =
-    useState([]);
+export function SavedJobsProvider({ children }) {
+  const [savedJobIds, setSavedJobIds] = useState([]);
 
-  function toggleSavedJob(job) {
+  const toggleSavedJob = useCallback((job) => {
     setSavedJobIds((current) => {
       if (current.includes(job.id)) {
         return current.filter(
@@ -26,11 +24,14 @@ export function SavedJobsProvider({
         job.id,
       ];
     });
-  }
+  }, []);
 
-  function isSaved(jobId) {
-    return savedJobIds.includes(jobId);
-  }
+  const isSaved = useCallback(
+    (jobId) => {
+      return savedJobIds.includes(jobId);
+    },
+    [savedJobIds]
+  );
 
   const value = useMemo(
     () => ({
@@ -38,7 +39,11 @@ export function SavedJobsProvider({
       toggleSavedJob,
       isSaved,
     }),
-    [savedJobIds]
+    [
+      savedJobIds,
+      toggleSavedJob,
+      isSaved,
+    ]
   );
 
   return (
@@ -48,9 +53,9 @@ export function SavedJobsProvider({
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSavedJobs() {
-  const context =
-    useContext(SavedJobsContext);
+  const context = useContext(SavedJobsContext);
 
   if (!context) {
     throw new Error(
