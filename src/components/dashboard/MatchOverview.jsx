@@ -1,113 +1,78 @@
 import {
   ArrowUpRight,
-  Bookmark,
-  BriefcaseBusiness,
-  MapPin,
+  CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 
 import { motion } from "motion/react";
 
-import MatchRing from "./MatchRing";
+import "./MatchOverview.css";
 
-import "./JobCard.css";
-
-function JobCard({
-  job,
-  onOpen,
-  onSave,
-}) {
+function MatchOverview() {
   return (
-    <motion.article
-      className="job-card"
-      whileHover={{
-        y: -3,
+    <motion.section
+      className="match-overview"
+      initial={{
+        opacity: 0,
+        y: 8,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
       }}
       transition={{
-        duration: 0.18,
+        duration: 0.4,
+        ease: [0.22, 1, 0.36, 1],
       }}
     >
-      <div className="job-card__top">
-        <div className="job-card__company">
-          <div className="job-card__logo">
-            {job.companyInitials}
-          </div>
-
-          <div>
-            <strong>{job.company}</strong>
-            <span>{job.posted}</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="job-card__save"
-          aria-label={`Save ${job.title}`}
-          onClick={() => onSave?.(job)}
-        >
-          <Bookmark
-            size={17}
-            strokeWidth={1.8}
-          />
-        </button>
+      <div className="match-overview__icon">
+        <Sparkles
+          size={20}
+          strokeWidth={1.7}
+        />
       </div>
 
-      <div className="job-card__heading">
+      <div className="match-overview__copy">
+        <span>Your strongest lane</span>
+
+        <h2>Front-end development</h2>
+
+        <p>
+          Your current skills line up especially well with
+          junior web and interface roles.
+        </p>
+      </div>
+
+      <div className="match-overview__score">
+        <strong>91%</strong>
+        <span>career fit</span>
+      </div>
+
+      <div className="match-overview__divider" />
+
+      <div className="match-overview__note">
+        <CheckCircle2
+          size={16}
+          strokeWidth={1.8}
+        />
+
         <div>
-          <h3>{job.title}</h3>
-
-          <div className="job-card__meta">
-            <span>
-              <MapPin
-                size={13}
-                strokeWidth={1.8}
-              />
-
-              {job.location}
-            </span>
-
-            <span>
-              <BriefcaseBusiness
-                size={13}
-                strokeWidth={1.8}
-              />
-
-              {job.setup}
-            </span>
-          </div>
+          <strong>12 fresh matches</strong>
+          <span>since your last visit</span>
         </div>
-
-        <MatchRing value={job.match} />
-      </div>
-
-      <strong className="job-card__salary">
-        {job.salary}
-      </strong>
-
-      <div className="job-card__skills">
-        {job.skills.map((skill) => (
-          <span key={skill}>
-            {skill}
-          </span>
-        ))}
-      </div>
-
-      <div className="job-card__footer">
-        <span>{job.type}</span>
 
         <button
           type="button"
-          onClick={() => onOpen?.(job)}
+          aria-label="Open career overview"
         >
-          View match
-
           <ArrowUpRight
             size={15}
             strokeWidth={1.8}
           />
         </button>
       </div>
-    </motion.article>
+    </motion.section>
   );
 }
 
-export default JobCard;
+export default MatchOverview;

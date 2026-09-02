@@ -1,0 +1,64 @@
+.placeholder-page {
+    max-width: 700px;
+
+    padding-top: 12px;
+}
+
+.placeholder-page__eyebrow {
+    color: var(--color-primary);
+
+    font-size: 9.5px;
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.placeholder-page h1 {
+    margin-top: 7px;
+
+    color: var(--color-text);
+
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.placeholder-page p {
+    margin-top: 8px;
+
+    color: var(--color-text-soft);
+
+    font-size: 13px;
+}
+
+.placeholder-page__note {
+    width: fit-content;
+
+    margin-top: 26px;
+    padding: 10px 13px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+
+    border: 1px dashed var(--color-border-strong);
+    border-radius:
+        12px
+        12px
+        12px
+        5px;
+
+    font-size: 10.5px;
+}
+
+.placeholder-page__note span {
+    width: 6px;
+    height: 6px;
+
+    background: var(--color-warning);
+
+    border-radius: 50%;
+}

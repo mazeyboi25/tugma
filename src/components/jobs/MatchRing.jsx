@@ -1,116 +1,70 @@
-export const jobs = [
-  {
-    id: "aurora-frontend",
-    title: "Junior Frontend Developer",
-    company: "Aurora Labs",
-    companyInitials: "AL",
-    location: "Makati City",
-    setup: "Hybrid",
-    type: "Full-time",
-    salary: "₱32K – ₱42K",
-    match: 94,
-    posted: "2h ago",
+import {
+  motion,
+  useReducedMotion,
+} from "motion/react";
 
-    skills: [
-      "JavaScript",
-      "HTML/CSS",
-      "Git",
-    ],
+import "./MatchRing.css";
 
-    missingSkills: [
-      "React",
-    ],
-  },
+function MatchRing({
+  value,
+  size = 54,
+}) {
+  const reducedMotion = useReducedMotion();
 
-  {
-    id: "northstar-web",
-    title: "Web Developer",
-    company: "Northstar Digital",
-    companyInitials: "ND",
-    location: "Philippines",
-    setup: "Remote",
-    type: "Full-time",
-    salary: "₱28K – ₱38K",
-    match: 89,
-    posted: "5h ago",
+  const radius = 21;
+  const circumference = 2 * Math.PI * radius;
 
-    skills: [
-      "JavaScript",
-      "MySQL",
-      "HTML/CSS",
-    ],
+  const offset =
+    circumference -
+    (value / 100) * circumference;
 
-    missingSkills: [
-      "REST APIs",
-    ],
-  },
+  return (
+    <div
+      className="match-ring"
+      style={{
+        width: size,
+        height: size,
+      }}
+      aria-label={`${value}% job match`}
+    >
+      <svg
+        viewBox="0 0 52 52"
+        className="match-ring__svg"
+      >
+        <circle
+          className="match-ring__track"
+          cx="26"
+          cy="26"
+          r={radius}
+        />
 
-  {
-    id: "bayan-software",
-    title: "Junior Software Engineer",
-    company: "Bayan Systems",
-    companyInitials: "BS",
-    location: "Cebu City",
-    setup: "Hybrid",
-    type: "Full-time",
-    salary: "₱35K – ₱48K",
-    match: 84,
-    posted: "Yesterday",
+        <motion.circle
+          className="match-ring__progress"
+          cx="26"
+          cy="26"
+          r={radius}
+          strokeDasharray={circumference}
+          initial={{
+            strokeDashoffset: reducedMotion
+              ? offset
+              : circumference,
+          }}
+          animate={{
+            strokeDashoffset: offset,
+          }}
+          transition={{
+            duration: reducedMotion ? 0 : 0.8,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        />
+      </svg>
 
-    skills: [
-      "Java",
-      "MySQL",
-      "Git",
-    ],
+      <div className="match-ring__value">
+        <strong>{value}</strong>
+        <span>%</span>
+      </div>
+    </div>
+  );
+}
 
-    missingSkills: [
-      "Spring Boot",
-    ],
-  },
-
-  {
-    id: "pixel-ui",
-    title: "UI Developer",
-    company: "Pixel Harbor",
-    companyInitials: "PH",
-    location: "BGC, Taguig",
-    setup: "On-site",
-    type: "Full-time",
-    salary: "₱30K – ₱40K",
-    match: 81,
-    posted: "Yesterday",
-
-    skills: [
-      "HTML/CSS",
-      "JavaScript",
-    ],
-
-    missingSkills: [
-      "React",
-      "Figma",
-    ],
-  },
-
-  {
-    id: "cloudline-junior",
-    title: "Junior Web Engineer",
-    company: "Cloudline PH",
-    companyInitials: "CP",
-    location: "Quezon City",
-    setup: "Hybrid",
-    type: "Full-time",
-    salary: "₱34K – ₱44K",
-    match: 78,
-    posted: "2d ago",
-
-    skills: [
-      "JavaScript",
-      "Git",
-    ],
-
-    missingSkills: [
-      "React",
-      "TypeScript",
-    ],
-  },
-];
+export default MatchRing;
