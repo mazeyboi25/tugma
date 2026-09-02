@@ -1,0 +1,177 @@
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 24px 16px 18px;
+
+    background: #f0f3ee;
+    border-right: 1px solid var(--color-border);
+}
+
+.sidebar__brand {
+    padding: 0 9px 30px;
+}
+
+.sidebar__navigation {
+    flex: 1;
+
+}
+
+.sidebar__label {
+    padding: 0 11px;
+    margin-bottom: 10px;
+
+    color: var(--color-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+}
+
+.sidebar__items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-item {
+    position: relative;
+
+    width: 100%;
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 12px;
+
+    color: #65716d;
+    background: transparent;
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition:
+        background 160ms ease,
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.sidebar-item:hover{
+    color:var(--color-text);
+    background: rgba(72, 118, 109, 0.065);
+}
+
+.sidebar-item:active {
+    transform: scale(0.985);
+}
+
+.sidebar-item--active {
+    color: var(--color-primary-dark);
+    background: rgba(72, 118, 109 0.105);
+    font-weight: 600;
+}
+
+.sidebar-item-active::before{
+    content: "";
+
+    position: absolute;
+    left: -16px;
+
+    width: 3px;
+    height: 20px;
+
+    background: var(--color-primary);
+    border-radius: 0 4px 4px 0;
+}
+
+.sidebar-item span {
+    font-size: 13.5px;
+}
+
+.sidebar__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.sidebar-profile {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 10px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.sidebar-profile__avatar {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    border-radius: 12px;
+}
+
+.sidebar-profile__identity {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sidebar-profile__identity strong {
+    overflow: hidden;
+
+    color: var(--color-text);
+    font-size: 12p;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-profile__identity span {
+    color: var(--color-text-muted);
+    font-size: 10.5px;
+}
+
+.sidebar-profile__status {
+    position: absolute;
+    right: 8px;
+    top: 16px;
+
+    width: 7px; 
+    height: 7px;
+
+    background: #63917f;
+
+    border: 2px solid #f0f3ee;
+    border-radius: 50%;
+}
