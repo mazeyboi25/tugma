@@ -4,15 +4,25 @@ import {
 } from "lucide-react";
 
 import { motion } from "motion/react";
+import { useState } from "react";
 
 import MatchOverview from "../components/dashboard/MatchOverview";
 import JobCard from "../components/jobs/JobCard";
+import JobDetailDrawer from "../components/jobs/JobDetailDrawer";
 
+import { useSavedJobs } from "../context/SavedJobsContext";
 import { jobs } from "../data/jobs";
 
 import "./ForYouPage.css";
 
 function ForYouPage() {
+  const [selectedJob, setSelectedJob] = useState(null);
+
+  const {
+    toggleSavedJob,
+    isSaved,
+  } = useSavedJobs();
+
   return (
     <div className="for-you">
       <motion.header
@@ -92,11 +102,26 @@ function ForYouPage() {
                 duration: 0.36,
               }}
             >
-              <JobCard job={job} />
+              <JobCard
+                job={job}
+                onOpen={setSelectedJob}
+                onSave={toggleSavedJob}
+              />
             </motion.div>
           ))}
         </div>
       </section>
+
+      <JobDetailDrawer
+        job={selectedJob}
+        onClose={() => setSelectedJob(null)}
+        onSave={toggleSavedJob}
+        isSaved={
+          selectedJob
+            ? isSaved(selectedJob.id)
+            : false
+        }
+      />
     </div>
   );
 }
