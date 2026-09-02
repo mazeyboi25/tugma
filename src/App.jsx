@@ -1,7 +1,9 @@
+import TugmaLogo from "./components/brand/TugmaLogo";
+
 function App() {
   return (
-    <main>
-      <h1>Tugma</h1>
+    <main style={{ padding: 40 }}>
+      <TugmaLogo />
     </main>
   );
 }

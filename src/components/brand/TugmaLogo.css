@@ -1,0 +1,46 @@
+.tumga-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tugma-logo__mark {
+    position: relative;
+    width: 31px;
+    height: 31px;
+    border-radius: 11px;
+    background: var(--color-orimary);
+    box-shadow: var(--shadow-xs);
+    overflow:hidden;
+}
+
+.tugma-logo__mark span {
+    position: absolute;
+    display: block;
+    background: #f9fbf8;
+    border-radius: 999ppx;
+}
+
+.tugma-logo__mark span:first-child {
+    width: 15px;
+    height: 6px;
+    top: 9px;
+    left: 5px;
+    transform: rotate(36deg);
+}
+
+.tugma-logo__mark span:last-child {
+    width: 15px;
+    height: 6px;
+    bottom: 8px;
+    right: 4px;
+    transform: rotate(-38deg);
+}
+
+.tugma-logo__word {
+    color:var (--color-text);
+    font-family: "Manrope", sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+}
