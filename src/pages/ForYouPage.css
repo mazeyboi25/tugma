@@ -1,0 +1,146 @@
+.for-you {
+    width: 100%;
+    max-width: 1360px;
+
+    margin: 0 auto;
+}
+
+.for-you__header {
+    min-height: 94px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 30px;
+}
+
+.for-you__eyebrow {
+    color: var(--color-text-muted);
+
+    font-size: 9.5px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.for-you__header h1 {
+    margin-top: 6px;
+
+    color: var(--color-text);
+
+    font-size: clamp(27px, 2.5vw, 35px);
+    line-height: 1.15;
+    font-weight: 700;
+}
+
+.for-you__header p {
+    margin-top: 7px;
+
+    color: var(--color-text-soft);
+    
+    font-size: 12.5px;
+}
+
+.for-you__quiet-note {
+    margin-top: 8px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    color: var(--color-text-muted);
+    background: rgba(252, 252, 249, 0.55);
+
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+
+    font-size: 9.5px;
+}
+
+.for-you__jobs {
+    margin-top: 31px;
+}
+
+.for-you__section-heading {
+    margin-bottom: 15px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.for-you__section-heading span {
+    color: var(--color-primary);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.for-you__section-heading h2 {
+    margin-top: 4px;
+
+    color: var(--color-text);
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.for-you__section-heading button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 9px;
+
+    color: var(--color-primary-dark);
+    background: transparent;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 10.5px;
+    font-weight: 700;
+
+    transition: background 150ms ease;
+}
+
+.for-you__section-heading button:hover {
+    background: var(--color-primary-faint);
+}
+
+.for-you__job-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1f4));
+
+    gap: 13px;
+}
+
+@media (max-width: 1220px) {
+    .for-you__job-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 920px) {
+    .for-you__header {
+        display: block;
+    }
+
+    .for-you__quiet-note {
+        margin-top: 16px;
+    }
+
+    .for-you__job-grid {
+        grid-template-columns: 1fr;
+    }
+}
