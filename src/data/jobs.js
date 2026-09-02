@@ -11,6 +11,9 @@ export const jobs = [
     match: 94,
     posted: "2h ago",
 
+    salaryMin: 32000,
+    salaryMax: 42000,
+
     skills: [
       "JavaScript",
       "HTML/CSS",
@@ -33,6 +36,9 @@ export const jobs = [
     salary: "₱28K – ₱38K",
     match: 89,
     posted: "5h ago",
+
+    salaryMin: 28000,
+    salaryMax: 38000,
 
     skills: [
       "JavaScript",
@@ -57,6 +63,9 @@ export const jobs = [
     match: 84,
     posted: "Yesterday",
 
+    salaryMin: 35000,
+    salaryMax: 48000,
+
     skills: [
       "Java",
       "MySQL",
@@ -79,6 +88,9 @@ export const jobs = [
     salary: "₱30K – ₱40K",
     match: 81,
     posted: "Yesterday",
+
+    salaryMin: 30000,
+    salaryMax: 40000,
 
     skills: [
       "HTML/CSS",
@@ -103,6 +115,9 @@ export const jobs = [
     match: 78,
     posted: "2d ago",
 
+    salaryMin: 34000,
+    salaryMax: 44000,
+    
     skills: [
       "JavaScript",
       "Git",

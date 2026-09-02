@@ -29,10 +29,23 @@ function DiscoverPage() {
   const [setupFilter, setSetupFilter] =
     useState("All");
 
+  const [minimumSalary, setMinimumSalary] =
+    useState(0);
+
+  const [locationFilter, setLocationFilter] =
+    useState("All");
+
   const {
     toggleSavedJob,
     isSaved,
   } = useSavedJobs();
+
+  const locations = [
+    "All",
+    ...new Set(
+      jobs.map((job) => job.location)
+    ),
+  ];
 
   const filteredJobs = useMemo(() => {
     const normalized =
@@ -59,14 +72,25 @@ function DiscoverPage() {
         setupFilter === "All" ||
         job.setup === setupFilter;
 
+      const matchesLocation =
+        locationFilter === "All" ||
+        job.location === locationFilter;
+
+      const matchesSalary =
+        job.salaryMax >= minimumSalary;
+
       return (
         matchesSearch &&
-        matchesSetup
+        matchesSetup &&
+        matchesLocation &&
+        matchesSalary
       );
     });
   }, [
     query,
     setupFilter,
+    locationFilter,
+    minimumSalary,
   ]);
 
   return (
@@ -155,6 +179,67 @@ function DiscoverPage() {
         </div>
       </div>
 
+      <div className="discover-advanced">
+        <label>
+          <span>
+            Location
+          </span>
+
+          <select
+            value={locationFilter}
+            onChange={(event) =>
+              setLocationFilter(
+                event.target.value
+              )
+            }
+          >
+            {locations.map((location) => (
+              <option
+                key={location}
+                value={location}
+              >
+                {location}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>
+            Minimum salary
+          </span>
+
+          <select
+            value={minimumSalary}
+            onChange={(event) =>
+              setMinimumSalary(
+                Number(event.target.value)
+              )
+            }
+          >
+            <option value={0}>
+              Any salary
+            </option>
+
+            <option value={25000}>
+              ₱25K+
+            </option>
+
+            <option value={30000}>
+              ₱30K+
+            </option>
+
+            <option value={35000}>
+              ₱35K+
+            </option>
+
+            <option value={40000}>
+              ₱40K+
+            </option>
+          </select>
+        </label>
+      </div>
+
       <div className="discover-page__results-heading">
         <strong>
           {filteredJobs.length}{" "}
@@ -187,8 +272,8 @@ function DiscoverPage() {
 
           <span>
             Try a broader job title,
-            another skill, or a different
-            work setup.
+            another location, lower salary,
+            or different work setup.
           </span>
         </div>
       )}
