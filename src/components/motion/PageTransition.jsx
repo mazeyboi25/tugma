@@ -1,19 +1,31 @@
-import AppShell from "./components/layout/AppShell";
+import { AnimatePresence, motion } from "motion/react";
 
-function App() {
+function PageTransition({ pageKey, children }) {
   return (
-    <AppShell>
-      {(activePage) => (
-        <section>
-          <h1 className="page-title">{activePage}</h1>
-
-          <p className="page-description">
-            Tugma helps you discover work based on what you can actually do.
-          </p>
-        </section>
-      )}
-    </AppShell>
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={pageKey}
+        initial={{
+          opacity: 0,
+          y: 8,
+        }}
+        animate={{
+          opacity: 1,
+          y: 0,
+        }}
+        exit={{
+          opacity: 0,
+          y: -4,
+        }}
+        transition={{
+          duration: 0.24,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
-export default App;
+export default PageTransition;

@@ -1,5 +1,8 @@
 import { useState } from "react";
-import Sidebar from "../Sidebar";
+
+import Sidebar from "./Sidebar";
+import TopBar from "./TopBar";
+
 import "./AppShell.css";
 
 function AppShell({ children }) {
@@ -12,11 +15,15 @@ function AppShell({ children }) {
         onChange={setActiveItem}
       />
 
-      <main className="app-shell__content">
-        {typeof children === "function"
-          ? children(activeItem)
-          : children}
-      </main>
+      <div className="app-shell__main">
+        <TopBar activePage={activeItem} />
+
+        <main className="app-shell__content">
+          {typeof children === "function"
+            ? children(activeItem)
+            : children}
+        </main>
+      </div>
     </div>
   );
 }

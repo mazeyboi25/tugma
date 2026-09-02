@@ -1,20 +1,25 @@
 .app-shell {
-    min-height: 10vh;
-    background: var(--color-background);
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.app-shell__main {
+  min-height: 100vh;
+  margin-left: var(--sidebar-width);
 }
 
 .app-shell__content {
-    min-height: 100vh;
-    margin-left: var(--sidebar-width);
-    padding: 34px 42px 70px;
+  min-height: calc(100vh - 76px);
+
+  padding: 32px 42px 70px;
 }
 
 @media (max-width: 1000px) {
-    :root {
-        --sidebar-width: 210px;
-    }
-    
-    .app-shell__content {
-        padding-inline: 28px;
-    }
+  :root {
+    --sidebar-width: 218px;
+  }
+
+  .app-shell__content {
+    padding-inline: 28px;
+  }
 }
