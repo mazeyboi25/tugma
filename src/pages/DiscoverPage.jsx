@@ -1,6 +1,10 @@
-import { useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
 
 import {
+  Search,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -19,10 +23,51 @@ function DiscoverPage() {
   const [selectedJob, setSelectedJob] =
     useState(null);
 
+  const [query, setQuery] =
+    useState("");
+
+  const [setupFilter, setSetupFilter] =
+    useState("All");
+
   const {
     toggleSavedJob,
     isSaved,
   } = useSavedJobs();
+
+  const filteredJobs = useMemo(() => {
+    const normalized =
+      query.trim().toLowerCase();
+
+    return jobs.filter((job) => {
+      const searchableText = [
+        job.title,
+        job.company,
+        job.location,
+        job.setup,
+        ...job.skills,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch =
+        !normalized ||
+        searchableText.includes(
+          normalized
+        );
+
+      const matchesSetup =
+        setupFilter === "All" ||
+        job.setup === setupFilter;
+
+      return (
+        matchesSearch &&
+        matchesSetup
+      );
+    });
+  }, [
+    query,
+    setupFilter,
+  ]);
 
   return (
     <div className="discover-page">
@@ -55,9 +100,67 @@ function DiscoverPage() {
         </button>
       </header>
 
+      <label className="discover-search">
+        <Search
+          size={17}
+          strokeWidth={1.8}
+        />
+
+        <input
+          type="text"
+          value={query}
+          onChange={(event) =>
+            setQuery(event.target.value)
+          }
+          placeholder="Search jobs, companies, locations or skills..."
+        />
+
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+          >
+            Clear
+          </button>
+        )}
+      </label>
+
+      <div className="discover-filters">
+        <span>
+          Work setup
+        </span>
+
+        <div>
+          {[
+            "All",
+            "Remote",
+            "Hybrid",
+            "On-site",
+          ].map((setup) => (
+            <button
+              key={setup}
+              type="button"
+              className={
+                setupFilter === setup
+                  ? "discover-filter discover-filter--active"
+                  : "discover-filter"
+              }
+              onClick={() =>
+                setSetupFilter(setup)
+              }
+            >
+              {setup}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="discover-page__results-heading">
         <strong>
-          {jobs.length} opportunities
+          {filteredJobs.length}{" "}
+          {filteredJobs.length === 1
+            ? "opportunity"
+            : "opportunities"}
         </strong>
 
         <span>
@@ -65,20 +168,36 @@ function DiscoverPage() {
         </span>
       </div>
 
-      <div className="discover-page__grid">
-        {jobs.map((job) => (
-          <JobCard
-            key={job.id}
-            job={job}
-            onOpen={setSelectedJob}
-            onSave={toggleSavedJob}
-          />
-        ))}
-      </div>
+      {filteredJobs.length > 0 ? (
+        <div className="discover-page__grid">
+          {filteredJobs.map((job) => (
+            <JobCard
+              key={job.id}
+              job={job}
+              onOpen={setSelectedJob}
+              onSave={toggleSavedJob}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="discover-page__empty">
+          <strong>
+            No close matches found.
+          </strong>
+
+          <span>
+            Try a broader job title,
+            another skill, or a different
+            work setup.
+          </span>
+        </div>
+      )}
 
       <JobDetailDrawer
         job={selectedJob}
-        onClose={() => setSelectedJob(null)}
+        onClose={() =>
+          setSelectedJob(null)
+        }
         onSave={toggleSavedJob}
         isSaved={
           selectedJob
