@@ -1,0 +1,20 @@
+.app-shell {
+    min-height: 10vh;
+    background: var(--color-background);
+}
+
+.app-shell__content {
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    padding: 34px 42px 70px;
+}
+
+@media (max-width: 1000px) {
+    :root {
+        --sidebar-width: 210px;
+    }
+    
+    .app-shell__content {
+        padding-inline: 28px;
+    }
+}
