@@ -1,0 +1,56 @@
+.match-ring {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+    
+    flex-shrink: 0;
+}
+
+.match-ring__svg {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    transform: rotate(-90deg);
+}
+
+.match-ring__track,
+.match_ring__progress {
+    fill: none;
+    stroke-width: 4;
+}
+
+.match-ring__track {
+    stroke: var(--color-primary-light);
+}
+
+.match-ring__progress {
+    stroke: var(--color-primary);
+    stroke-linecap: round;
+}
+
+.match-ring__value {
+    position: relative;
+
+    display: fle;
+    align-items: baseline;
+}
+
+.match-ring__value strong {
+    color: var(--color-primary-dark);
+
+    font-family:"Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.match-ring__value span {
+    margin-left: 1px;
+
+    color: var(--color-primary);
+    font-size: 8px;
+    font-weight: 700;
+}
