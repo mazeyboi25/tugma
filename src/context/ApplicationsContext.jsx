@@ -173,6 +173,43 @@ export function ApplicationsProvider({
       ]
     );
 
+    const withdrawApplication = useCallback((applicationId) => {
+      const today = new Intl.DateTimeFormat("en-PH", {
+        month: "short",
+        day: "numeric",
+      }).format(new Date());
+
+      setApplications((current) =>
+        current.map((application) => {
+          if (application.id !== applicationId) {
+            return application;
+          }
+
+          if (application.status === "Withdrawn") {
+            return application;
+          }
+
+          return {
+            ...application,
+
+            status: "Withdrawn",
+
+            timeline: [
+              ...application.timeline,
+
+              {
+                id: `withdrawn-${Date.now()}`,
+
+                label: "Application withdrawn",
+
+                date: today,
+              },
+            ],
+          };
+        }),
+      );
+    }, []);
+
   const value = useMemo(
     () => ({
       applications,
@@ -183,6 +220,7 @@ export function ApplicationsProvider({
       startApplication,
       cancelApplication,
       submitApplication,
+      withdrawApplication,
 
       hasApplied,
     }),
@@ -195,6 +233,7 @@ export function ApplicationsProvider({
       startApplication,
       cancelApplication,
       submitApplication,
+      withdrawApplication,
 
       hasApplied,
     ]

@@ -271,3 +271,8 @@
 
   font-size: 11px;
 }
+
+.application-status--withdrawn{
+  color: var(--color-text-muted);
+  background: var(--color-surface-soft);
+}

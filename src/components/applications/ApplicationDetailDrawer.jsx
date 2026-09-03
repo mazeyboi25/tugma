@@ -13,10 +13,16 @@ import {
 
 import "./ApplicationDetailDrawer.css";
 
+import { useApplications } from "../../context/ApplicationsContext";
+
 function ApplicationDetailDrawer({
   application,
   onClose,
 }) {
+  const {
+    withdrawApplication,
+  } = useApplications();
+
   return (
     <AnimatePresence>
       {application && (
@@ -58,145 +64,107 @@ function ApplicationDetailDrawer({
             }}
           >
             <div className="application-detail__top">
-              <span>
-                Application details
-              </span>
+              <span>Application details</span>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-              >
-                <X
-                  size={18}
-                  strokeWidth={1.8}
-                />
+              <button type="button" onClick={onClose} aria-label="Close">
+                <X size={18} strokeWidth={1.8} />
               </button>
             </div>
 
             <div className="application-detail__company">
               <div>
-                <BriefcaseBusiness
-                  size={20}
-                  strokeWidth={1.7}
-                />
+                <BriefcaseBusiness size={20} strokeWidth={1.7} />
               </div>
 
-              <span>
-                {application.company}
-              </span>
+              <span>{application.company}</span>
             </div>
 
-            <h2>
-              {application.title}
-            </h2>
+            <h2>{application.title}</h2>
 
             <div className="application-detail__meta">
               <span>
-                <MapPin
-                  size={14}
-                  strokeWidth={1.7}
-                />
+                <MapPin size={14} strokeWidth={1.7} />
 
                 {application.location}
               </span>
 
-              <span>
-                {application.setup}
-              </span>
+              <span>{application.setup}</span>
             </div>
 
             <div className="application-detail__status">
-              <span>
-                Current status
-              </span>
+              <span>Current status</span>
 
-              <strong>
-                {application.status}
-              </strong>
+              <strong>{application.status}</strong>
             </div>
 
             <section>
-              <h3>
-                Application
-              </h3>
+              <h3>Application</h3>
 
               <div className="application-detail__info">
                 <div>
-                  <CalendarDays
-                    size={16}
-                    strokeWidth={1.7}
-                  />
+                  <CalendarDays size={16} strokeWidth={1.7} />
 
                   <div>
-                    <span>
-                      Applied
-                    </span>
+                    <span>Applied</span>
 
-                    <strong>
-                      {application.appliedAt}
-                    </strong>
+                    <strong>{application.appliedAt}</strong>
                   </div>
                 </div>
 
                 <div>
-                  <FileText
-                    size={16}
-                    strokeWidth={1.7}
-                  />
+                  <FileText size={16} strokeWidth={1.7} />
 
                   <div>
-                    <span>
-                      Resume
-                    </span>
+                    <span>Resume</span>
 
-                    <strong>
-                      {application.resume}
-                    </strong>
+                    <strong>{application.resume}</strong>
                   </div>
                 </div>
               </div>
             </section>
 
             <section>
-              <h3>
-                Timeline
-              </h3>
+              <h3>Timeline</h3>
 
               <div className="application-detail__timeline">
-                {application.timeline.map(
-                  (
-                    event,
-                    index
-                  ) => (
-                    <div
-                      key={event.id}
-                      className="application-event"
-                    >
-                      <div className="application-event__marker">
-                        <span />
+                {application.timeline.map((event, index) => (
+                  <div key={event.id} className="application-event">
+                    <div className="application-event__marker">
+                      <span />
 
-                        {index <
-                          application.timeline.length -
-                            1 && (
-                          <div />
-                        )}
-                      </div>
-
-                      <div>
-                        <strong>
-                          {event.label}
-                        </strong>
-
-                        <span>
-                          {event.date}
-                        </span>
-                      </div>
+                      {index < application.timeline.length - 1 && <div />}
                     </div>
-                  )
-                )}
+
+                    <div>
+                      <strong>{event.label}</strong>
+
+                      <span>{event.date}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
+            {application.status !== "Withdrawn" && (
+              <div className="application-detail__danger">
+                <h3>No longer interested?</h3>
+
+                <p>
+                  Withdrawing removes this application from your active
+                  pipeline.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    withdrawApplication(application.id);
+
+                    onClose();
+                  }}
+                >
+                  Withdraw application
+                </button>
+              </div>
+            )}
           </motion.aside>
         </>
       )}

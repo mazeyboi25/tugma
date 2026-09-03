@@ -319,3 +319,36 @@
 
   font-size: 9px;
 }
+
+.application-detail__danger {
+  margin-top: 30px;
+  padding-top: 20px;
+
+  border-top:
+    1px solid
+    var(--color-border);
+}
+
+.application-detail__dnager h3 {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.application-detail__danger p {
+  margin--top: 5px;
+  color: var(--color-text-muted);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.application-detail__danger button {
+  height: 38px;
+  margin-top: 12px;
+  padding: 0 12px;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-radius: 10px;
+  cursor:pointer;
+  font-size: 9.5px;
+  font-weight: 700;
+}
