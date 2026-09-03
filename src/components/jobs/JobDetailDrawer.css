@@ -306,3 +306,13 @@
   font-size: 9.5px;
   text-align: center;
 }
+
+.job-drawer__apply:disabled {
+  color:
+    var(--color-text-muted);
+
+  background:
+    var(--color-surface-soft);
+
+  cursor: not-allowed;
+}

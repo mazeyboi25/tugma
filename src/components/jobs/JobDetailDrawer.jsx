@@ -14,12 +14,26 @@ import {
 
 import "./JobDetailDrawer.css";
 
+import {
+  useApplications,
+} from "../../context/ApplicationsContext";
+
 function JobDetailDrawer({
   job,
   onClose,
   onSave,
   isSaved = false,
 }) {
+  const {
+    startApplication,
+    hasApplied,
+  } = useApplications();
+
+  const alreadyApplied =
+    job
+      ? hasApplied(job.id)
+      : false;
+
   return (
     <AnimatePresence>
       {job && (
@@ -67,17 +81,12 @@ function JobDetailDrawer({
                 onClick={onClose}
                 aria-label="Close"
               >
-                <X
-                  size={18}
-                  strokeWidth={1.8}
-                />
+                <X size={18} strokeWidth={1.8} />
               </button>
 
               <button
                 className={`job-drawer__icon-button ${
-                  isSaved
-                    ? "job-drawer__icon-button--saved"
-                    : ""
+                  isSaved ? "job-drawer__icon-button--saved" : ""
                 }`}
                 type="button"
                 onClick={() => onSave?.(job)}
@@ -86,19 +95,13 @@ function JobDetailDrawer({
                 <Bookmark
                   size={18}
                   strokeWidth={1.8}
-                  fill={
-                    isSaved
-                      ? "currentColor"
-                      : "none"
-                  }
+                  fill={isSaved ? "currentColor" : "none"}
                 />
               </button>
             </div>
 
             <div className="job-drawer__company">
-              <div className="job-drawer__logo">
-                {job.companyInitials}
-              </div>
+              <div className="job-drawer__logo">{job.companyInitials}</div>
 
               <span>{job.company}</span>
             </div>
@@ -107,18 +110,12 @@ function JobDetailDrawer({
 
             <div className="job-drawer__meta">
               <span>
-                <MapPin
-                  size={14}
-                  strokeWidth={1.8}
-                />
+                <MapPin size={14} strokeWidth={1.8} />
                 {job.location}
               </span>
 
               <span>
-                <BriefcaseBusiness
-                  size={14}
-                  strokeWidth={1.8}
-                />
+                <BriefcaseBusiness size={14} strokeWidth={1.8} />
                 {job.setup}
               </span>
             </div>
@@ -150,8 +147,8 @@ function JobDetailDrawer({
               </div>
 
               <p>
-                Your current profile lines up well
-                with this role's technical requirements.
+                Your current profile lines up well with this role's technical
+                requirements.
               </p>
             </section>
 
@@ -161,10 +158,7 @@ function JobDetailDrawer({
               <div className="job-drawer__requirements">
                 {job.skills.map((skill) => (
                   <div key={skill}>
-                    <CheckCircle2
-                      size={15}
-                      strokeWidth={1.8}
-                    />
+                    <CheckCircle2 size={15} strokeWidth={1.8} />
 
                     <span>{skill}</span>
                   </div>
@@ -178,10 +172,7 @@ function JobDetailDrawer({
               <div className="job-drawer__requirements job-drawer__requirements--missing">
                 {job.missingSkills.map((skill) => (
                   <div key={skill}>
-                    <AlertCircle
-                      size={15}
-                      strokeWidth={1.8}
-                    />
+                    <AlertCircle size={15} strokeWidth={1.8} />
 
                     <span>{skill}</span>
                   </div>
@@ -193,14 +184,23 @@ function JobDetailDrawer({
               <button
                 type="button"
                 className="job-drawer__apply"
+                disabled={alreadyApplied}
+                onClick={() => {
+                  if (!job) {
+                    return;
+                  }
+
+                  startApplication(job);
+
+                  onClose?.();
+                }}
               >
-                Start application
+                {alreadyApplied
+                  ? "Application already sent"
+                  : "Start application"}
               </button>
 
-              <p>
-                You can review everything before anything
-                is submitted.
-              </p>
+              <p>You can review everything before anything is submitted.</p>
             </div>
           </motion.aside>
         </>
