@@ -103,7 +103,7 @@
     background: var(--color-primary-faint);
 }
 
-.job-card__save:actove {
+.job-card__save:active {
     transform: scale (0.92);
 }
 
