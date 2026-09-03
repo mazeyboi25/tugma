@@ -1,0 +1,76 @@
+import { CheckCircle2 } from "lucide-react";
+import { motion } from "motion/react";
+import { useMemo, useState } from "react";
+import "./CareerFocusTabs.css";
+
+function CareerFocusTabs({ tracks }) {
+  const [activeId, setActiveId] = useState(tracks[0]?.id ?? "");
+
+  const activeTrack = useMemo(
+    () => tracks.find((track) => track.id === activeId) ?? tracks[0],
+    [activeId, tracks]
+  );
+
+  if (!activeTrack) return null;
+
+  return (
+    <div className="career-focus">
+      <div className="career-focus__tabs" role="tablist" aria-label="Career role comparison">
+        {tracks.map((track) => (
+          <button
+            key={track.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTrack.id === track.id}
+            className={activeTrack.id === track.id ? "career-focus__tab career-focus__tab--active" : "career-focus__tab"}
+            onClick={() => setActiveId(track.id)}
+          >
+            <span>{track.title}</span>
+            <small>{track.score}% ready</small>
+          </button>
+        ))}
+      </div>
+
+      <motion.div
+        key={activeTrack.id}
+        className="career-focus__panel"
+        role="tabpanel"
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18 }}
+      >
+        <div className="career-focus__panel-head">
+          <div>
+            <span>Selected role</span>
+            <h3>{activeTrack.title}</h3>
+          </div>
+          <strong>{activeTrack.score}%</strong>
+        </div>
+
+        <p>{activeTrack.description}</p>
+
+        <div className="career-focus__columns">
+          <div>
+            <span>Current matches</span>
+            <div className="career-focus__skills">
+              {activeTrack.matched.length ? activeTrack.matched.map((skill) => (
+                <span key={skill}><CheckCircle2 size={12} strokeWidth={1.8} />{skill}</span>
+              )) : <small>No modeled skills matched yet.</small>}
+            </div>
+          </div>
+
+          <div>
+            <span>Next gaps</span>
+            <div className="career-focus__gaps">
+              {activeTrack.missing.length ? activeTrack.missing.map((skill) => (
+                <span key={skill}>{skill}</span>
+              )) : <small>No gaps in the current role model.</small>}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+export default CareerFocusTabs;
