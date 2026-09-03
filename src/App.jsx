@@ -12,6 +12,7 @@ import ApplicationsPage from "./pages/ApplicationsPage";
 import ProfilePage from "./pages/ProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CareerPage from "./pages/CareerPage";
+import MessagesPage from "./pages/MessagesPage";
 
 function renderPage(activePage) {
   if (activePage === "For you") return <ForYouPage />;
@@ -21,6 +22,7 @@ function renderPage(activePage) {
   if (activePage === "Profile") return <ProfilePage />;
   if (activePage === "Resume") return <ResumePage />;
   if (activePage === "Career") return <CareerPage />;
+  if (activePage === "Messages") return <MessagesPage />;
   return <PlaceholderPage title={activePage} />;
 }
 
