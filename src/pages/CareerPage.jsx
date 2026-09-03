@@ -3,6 +3,7 @@ import { useProfile } from "../context/ProfileContext";
 import { getCareerReadiness } from "../utils/careerReadiness";
 import CareerFocusTabs from "../components/career/CareerFocusTabs";
 import OpportunityImpact from "../components/career/OpportunityImpact";
+import LearningRecommendations from "../components/career/LearningRecommendations";
 import "./CareerPage.css";
 
 function CareerPage() {
@@ -33,6 +34,7 @@ function CareerPage() {
         <CareerFocusTabs tracks={tracks} />
       </section>
       <OpportunityImpact />
+      <LearningRecommendations />
     </div>
   );
 }
