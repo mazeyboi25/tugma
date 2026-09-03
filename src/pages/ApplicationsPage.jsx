@@ -11,8 +11,15 @@ import "./ApplicationsPage.css";
 
 import ApplicationPipeline from "../components/applications/ApplicationPipeline";
 
+import { useState } from "react";
+import ApplicationDetailDrawer from "../components/applications/ApplicationDetailDrawer";
 
 function ApplicationsPage() {
+  const [
+    selectedApplication, 
+    setSelectedApplication
+  ] = useState(null);
+
   const {
     applications,
   } = useApplications();
@@ -74,6 +81,7 @@ function ApplicationsPage() {
               key={application.id}
               type="button"
               className="application-row"
+              onClick={() => setSelectedApplication(application)}
             >
               <div className="application-row__logo">
                 <BriefcaseBusiness size={17} strokeWidth={1.7} />
@@ -104,6 +112,10 @@ function ApplicationsPage() {
           <div className="applications-page__empty">No applications yet.</div>
         )}
       </section>
+      <ApplicationDetailDrawer
+        application={selectedApplication}
+        onClose={() => setSelectedApplication(null)}
+      />
     </div>
   );
 }
