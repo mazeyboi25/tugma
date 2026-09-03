@@ -4,6 +4,7 @@ import SkillsEditor from "../components/profile/SkillsEditor";
 import ProfileStrength from "../components/profile/ProfileStrength";
 import ProjectsEvidence from "../components/profile/ProjectsEvidence";
 import CertificatesEvidence from "../components/profile/CertificatesEvidence";
+import PortfolioLinks from "../components/profile/PortfolioLinks";
 import "./ProfilePage.css";
 
 function ProfilePage() {
@@ -23,6 +24,7 @@ function ProfilePage() {
         <section className="profile-card profile-card--wide"><div className="profile-card__heading"><div><span>Skills</span><h2>Current skills</h2></div></div><SkillsEditor /></section>
         <ProjectsEvidence />
         <CertificatesEvidence />
+        <PortfolioLinks />
       </div>
     </div>
   );
