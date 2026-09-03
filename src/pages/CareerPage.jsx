@@ -2,6 +2,7 @@ import { Route, Sparkles } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
 import { getCareerReadiness } from "../utils/careerReadiness";
 import CareerFocusTabs from "../components/career/CareerFocusTabs";
+import OpportunityImpact from "../components/career/OpportunityImpact";
 import "./CareerPage.css";
 
 function CareerPage() {
@@ -31,6 +32,7 @@ function CareerPage() {
         <div className="career-section-heading"><div><span>Role lanes</span><h2>How your skills line up</h2></div><Sparkles size={17} strokeWidth={1.7}/></div>
         <CareerFocusTabs tracks={tracks} />
       </section>
+      <OpportunityImpact />
     </div>
   );
 }
