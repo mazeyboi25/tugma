@@ -10,6 +10,7 @@ import SavedPage from "./pages/SavedPage";
 import DiscoverPage from "./pages/DiscoverPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import ProfilePage from "./pages/ProfilePage";
+import ResumePage from "./pages/ResumePage";
 
 function renderPage(activePage) {
   if (activePage === "For you") return <ForYouPage />;
@@ -17,6 +18,7 @@ function renderPage(activePage) {
   if (activePage === "Discover") return <DiscoverPage />;
   if (activePage === "Applications") return <ApplicationsPage />;
   if (activePage === "Profile") return <ProfilePage />;
+  if (activePage === "Resume") return <ResumePage />;
   return <PlaceholderPage title={activePage} />;
 }
 
