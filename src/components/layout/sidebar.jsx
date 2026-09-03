@@ -14,34 +14,14 @@ import TugmaLogo from "../brand/TugmaLogo";
 import "./Sidebar.css";
 
 const navigation = [
-  {
-    label: "For you",
-    icon: House,
-  },
-  {
-    label: "Discover",
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: "Saved",
-    icon: Bookmark,
-  },
-  {
-    label: "Applications",
-    icon: Waypoints,
-  },
-  {
-    label: "Career",
-    icon: ChartNoAxesColumnIncreasing,
-  },
-  {
-    label: "Resume",
-    icon: FileText,
-  },
-  {
-    label: "Messages",
-    icon: MessageCircle,
-  },
+  { label: "For you", icon: House },
+  { label: "Discover", icon: BriefcaseBusiness },
+  { label: "Saved", icon: Bookmark },
+  { label: "Applications", icon: Waypoints },
+  { label: "Career", icon: ChartNoAxesColumnIncreasing },
+  { label: "Resume", icon: FileText },
+  { label: "Profile", icon: UserRound },
+  { label: "Messages", icon: MessageCircle },
 ];
 
 function Sidebar({ activeItem = "For you", onChange }) {
@@ -53,23 +33,18 @@ function Sidebar({ activeItem = "For you", onChange }) {
 
       <nav className="sidebar__navigation">
         <p className="sidebar__label">Workspace</p>
-
         <div className="sidebar__items">
           {navigation.map((item) => {
             const Icon = item.icon;
             const active = activeItem === item.label;
-
             return (
               <button
-                className={`sidebar-item ${
-                  active ? "sidebar-item--active" : ""
-                }`}
+                className={`sidebar-item ${active ? "sidebar-item--active" : ""}`}
                 key={item.label}
                 onClick={() => onChange?.(item.label)}
                 type="button"
               >
                 <Icon size={18} strokeWidth={1.8} />
-
                 <span>{item.label}</span>
               </button>
             );
@@ -87,12 +62,10 @@ function Sidebar({ activeItem = "For you", onChange }) {
           <div className="sidebar-profile__avatar">
             <UserRound size={17} strokeWidth={1.8} />
           </div>
-
           <div className="sidebar-profile__identity">
             <strong>Kyle Ochavillo</strong>
             <span>Job seeker</span>
           </div>
-
           <span className="sidebar-profile__status" />
         </div>
       </div>

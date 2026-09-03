@@ -1,8 +1,7 @@
 import { useState } from "react";
 
-import Sidebar from "./Sidebar";
+import Sidebar from "./sidebar";
 import TopBar from "./TopBar";
-
 import "./AppShell.css";
 
 function AppShell({ children }) {
