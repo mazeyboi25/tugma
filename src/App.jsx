@@ -8,6 +8,12 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import SavedPage from "./pages/SavedPage";
 import DiscoverPage from "./pages/DiscoverPage";
 
+import ApplicationToast from "./components/applications/ApplicationToast";
+
+import {
+  useApplications,
+} from "./context/ApplicationsContext";
+
 function renderPage(activePage) {
   if (activePage === "For you") {
     return <ForYouPage />;
@@ -29,21 +35,21 @@ function renderPage(activePage) {
 }
 
 function App() {
+  const {
+  confirmationMessage,
+} = useApplications();
   return (
     <>
       <AppShell>
         {(activePage) => (
-          <PageTransition
-            pageKey={activePage}
-          >
-            {renderPage(
-              activePage
-            )}
+          <PageTransition pageKey={activePage}>
+            {renderPage(activePage)}
           </PageTransition>
         )}
       </AppShell>
 
       <ApplicationModal />
+      <ApplicationToast message={confirmationMessage} />
     </>
   );
 }

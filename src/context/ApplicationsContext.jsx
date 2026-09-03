@@ -34,7 +34,6 @@ const initialApplications = [
         label: "Application sent",
         date: "Sep 1",
       },
-
       {
         id: "viewed",
         label: "Viewed by employer",
@@ -56,6 +55,11 @@ export function ApplicationsProvider({
     pendingJob,
     setPendingJob,
   ] = useState(null);
+
+  const [
+    confirmationMessage,
+    setConfirmationMessage,
+  ] = useState("");
 
   const startApplication =
     useCallback((job) => {
@@ -121,11 +125,14 @@ export function ApplicationsProvider({
           location:
             pendingJob.location,
 
-          setup: pendingJob.setup,
+          setup:
+            pendingJob.setup,
 
-          salary: pendingJob.salary,
+          salary:
+            pendingJob.salary,
 
-          match: pendingJob.match,
+          match:
+            pendingJob.match,
 
           resume,
 
@@ -150,6 +157,14 @@ export function ApplicationsProvider({
           ]
         );
 
+        setConfirmationMessage(
+          `Application sent to ${pendingJob.company}`
+        );
+
+        setTimeout(() => {
+          setConfirmationMessage("");
+        }, 3200);
+
         setPendingJob(null);
       },
       [
@@ -163,6 +178,7 @@ export function ApplicationsProvider({
       applications,
 
       pendingJob,
+      confirmationMessage,
 
       startApplication,
       cancelApplication,
@@ -174,6 +190,7 @@ export function ApplicationsProvider({
       applications,
 
       pendingJob,
+      confirmationMessage,
 
       startApplication,
       cancelApplication,
