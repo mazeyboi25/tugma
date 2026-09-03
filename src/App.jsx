@@ -7,6 +7,8 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import SavedPage from "./pages/SavedPage";
 import DiscoverPage from "./pages/DiscoverPage";
 
+import ApplicationModal from "./components/applications/ApplicationModal";
+
 function renderPage(activePage) {
   if (activePage === "For you") {
     return <ForYouPage />;
@@ -29,6 +31,7 @@ function renderPage(activePage) {
 
 function App() {
   return (
+    <>
     <AppShell>
       {(activePage) => (
         <PageTransition pageKey={activePage}>
@@ -36,6 +39,7 @@ function App() {
         </PageTransition>
       )}
     </AppShell>
+    </>
   );
 }
 
