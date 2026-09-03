@@ -1,0 +1,10 @@
+.profile-strength { margin-top: 14px; padding: 19px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 17px 17px 17px 7px; }
+.profile-strength__top { display: flex; align-items: center; justify-content: space-between; }
+.profile-strength__top span { color: var(--color-primary); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.profile-strength__top h2 { margin-top: 4px; color: var(--color-text); font-size: 14px; }
+.profile-strength__top > strong { color: var(--color-primary-dark); font-size: 25px; }
+.profile-strength__track { height: 7px; margin-top: 15px; overflow: hidden; background: var(--color-surface-soft); border-radius: 999px; }
+.profile-strength__track div { height: 100%; background: var(--color-primary); border-radius: inherit; }
+.profile-strength__checks { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.profile-strength__check { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; color: var(--color-text-muted); background: var(--color-surface-soft); border-radius: 999px; font-size: 8.5px; }
+.profile-strength__check--done { color: var(--color-success); background: var(--color-success-soft); }

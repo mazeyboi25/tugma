@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, GraduationCap, Mail, MapPin } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
 import SkillsEditor from "../components/profile/SkillsEditor";
+import ProfileStrength from "../components/profile/ProfileStrength";
 import "./ProfilePage.css";
 
 function ProfilePage() {
@@ -12,6 +13,7 @@ function ProfilePage() {
         <div className="profile-identity__avatar">KO</div>
         <div className="profile-identity__main"><h2>{profile.name}</h2><p>{profile.headline}</p><div className="profile-identity__meta"><span><MapPin size={14} strokeWidth={1.7}/>{profile.location}</span><span><Mail size={14} strokeWidth={1.7}/>{profile.email}</span></div></div>
       </section>
+      <ProfileStrength />
       <div className="profile-page__grid">
         <section className="profile-card"><div className="profile-card__heading"><div><span>About</span><h2>Professional summary</h2></div></div><p className="profile-card__about">{profile.about}</p></section>
         <section className="profile-card"><div className="profile-card__heading"><div><span>Education</span><h2>Current studies</h2></div></div><div className="profile-education"><div><GraduationCap size={19} strokeWidth={1.7}/></div><div><strong>{profile.education.degree}</strong><span>{profile.education.startYear} to {profile.education.endYear}</span></div></div></section>
