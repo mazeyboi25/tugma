@@ -1,0 +1,5 @@
+.resume-uploader { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.resume-uploader button { height:39px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; color:white; background:var(--color-primary-dark); border-radius:11px; cursor:pointer; font-size:9.5px; font-weight:700; }
+.resume-uploader button:hover { background:var(--color-primary); }
+.resume-uploader > span { color:var(--color-text-muted); font-size:8px; }
+.resume-uploader p { color:var(--color-danger); font-size:8.5px; }
