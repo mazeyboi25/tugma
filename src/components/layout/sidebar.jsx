@@ -53,7 +53,7 @@ function Sidebar({ activeItem = "For you", onChange }) {
       </nav>
 
       <div className="sidebar__bottom">
-        <button className="sidebar-item" type="button">
+        <button className={`sidebar-item ${activeItem === "Settings" ? "sidebar-item--active" : ""}`} type="button" onClick={() => onChange?.("Settings")}>
           <Settings size={18} strokeWidth={1.8} />
           <span>Settings</span>
         </button>
