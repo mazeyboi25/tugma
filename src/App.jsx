@@ -14,6 +14,8 @@ import {
   useApplications,
 } from "./context/ApplicationsContext";
 
+import ApplicationsPage from "./pages/ApplicationsPage";
+
 function renderPage(activePage) {
   if (activePage === "For you") {
     return <ForYouPage />;
@@ -27,6 +29,9 @@ function renderPage(activePage) {
     return <DiscoverPage />;
   }
 
+  if (activePage === "Applications") {
+    return <ApplicationsPage />;
+  }
   return (
     <PlaceholderPage
       title={activePage}
