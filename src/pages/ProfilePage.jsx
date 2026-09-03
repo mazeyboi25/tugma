@@ -2,6 +2,7 @@ import { BriefcaseBusiness, GraduationCap, Mail, MapPin } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
 import SkillsEditor from "../components/profile/SkillsEditor";
 import ProfileStrength from "../components/profile/ProfileStrength";
+import ProjectsEvidence from "../components/profile/ProjectsEvidence";
 import "./ProfilePage.css";
 
 function ProfilePage() {
@@ -19,6 +20,7 @@ function ProfilePage() {
         <section className="profile-card"><div className="profile-card__heading"><div><span>Education</span><h2>Current studies</h2></div></div><div className="profile-education"><div><GraduationCap size={19} strokeWidth={1.7}/></div><div><strong>{profile.education.degree}</strong><span>{profile.education.startYear} to {profile.education.endYear}</span></div></div></section>
         <section className="profile-card profile-card--wide"><div className="profile-card__heading"><div><span>Target roles</span><h2>Roles you want to match</h2></div></div><div className="profile-role-list">{profile.preferences.roles.map((role)=><div key={role}><BriefcaseBusiness size={15} strokeWidth={1.7}/><span>{role}</span></div>)}</div></section>
         <section className="profile-card profile-card--wide"><div className="profile-card__heading"><div><span>Skills</span><h2>Current skills</h2></div></div><SkillsEditor /></section>
+        <ProjectsEvidence />
       </div>
     </div>
   );
