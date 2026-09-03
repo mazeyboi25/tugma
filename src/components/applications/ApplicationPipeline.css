@@ -1,0 +1,81 @@
+.application-pipeline {
+    margin-top: 22px;
+    padding: 18px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            4, minmax(0, 1fr));
+    
+    background:
+        var(--color-primary-faint);
+
+    border:
+        1px solid
+        var(--color-primary-light);
+    
+    border-radius:
+        18px
+        18px
+        18px
+        8px;
+}
+
+.application-pipeline__stage {
+    min-width: 0;
+}
+
+.application-pipeline__top {
+    display: flex;
+    align-items: center;
+}
+
+.application-pipeline__number {
+    width: 27px;
+    height: 27px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    color: var(--color-primary-dark);
+
+    background: var(--color-primary-light);
+
+    border-radius: 9px;
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.application-pipeline__line {
+    flex: 1;
+
+    height: 1px;
+
+    margin: 0 9px;
+
+    background: var(--color-primary-light);
+}
+
+.aplication-pipeline__stage strong {
+    display: block;
+
+    margin-top: 8px;
+
+    color: var(--color-text);
+
+    font-size: 10.5px;
+}
+
+.application-pipeline__stage span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--color-text-muted);
+
+    font-size: 8.5px;
+}

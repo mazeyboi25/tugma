@@ -9,6 +9,9 @@ import {
 
 import "./ApplicationsPage.css";
 
+import ApplicationPipeline from "../components/applications/ApplicationPipeline";
+
+
 function ApplicationsPage() {
   const {
     applications,
@@ -29,115 +32,76 @@ function ApplicationsPage() {
   return (
     <div className="applications-page">
       <header className="applications-page__header">
-        <span>
-          Job search
-        </span>
+        <span>Job search</span>
 
-        <h1>
-          Applications
-        </h1>
+        <h1>Applications</h1>
 
-        <p>
-          Keep track of where you've
-          applied and what happens next.
-        </p>
+        <p>Keep track of where you've applied and what happens next.</p>
       </header>
+
+      <ApplicationPipeline applications={applications} />
 
       <div className="applications-page__summary">
         <div>
-          <strong>
-            {applications.length}
-          </strong>
+          <strong>{applications.length}</strong>
 
-          <span>
-            Total
-          </span>
+          <span>Total</span>
         </div>
 
         <div>
-          <strong>
-            {viewedCount}
-          </strong>
+          <strong>{viewedCount}</strong>
 
-          <span>
-            Viewed
-          </span>
+          <span>Viewed</span>
         </div>
 
         <div>
-          <strong>
-            {interviewCount}
-          </strong>
+          <strong>{interviewCount}</strong>
 
-          <span>
-            Interviews
-          </span>
+          <span>Interviews</span>
         </div>
       </div>
 
       <section className="applications-page__list">
         <div className="applications-page__list-heading">
-          <h2>
-            Recent applications
-          </h2>
+          <h2>Recent applications</h2>
 
-          <span>
-            Latest first
-          </span>
+          <span>Latest first</span>
         </div>
 
         {applications.length > 0 ? (
-          applications.map(
-            (application) => (
-              <button
-                key={application.id}
-                type="button"
-                className="application-row"
+          applications.map((application) => (
+            <button
+              key={application.id}
+              type="button"
+              className="application-row"
+            >
+              <div className="application-row__logo">
+                <BriefcaseBusiness size={17} strokeWidth={1.7} />
+              </div>
+
+              <div className="application-row__identity">
+                <strong>{application.title}</strong>
+
+                <span>{application.company}</span>
+              </div>
+
+              <div className="application-row__details">
+                <span>{application.appliedAt}</span>
+
+                <small>Applied</small>
+              </div>
+
+              <span
+                className={`application-status application-status--${application.status.toLowerCase()}`}
               >
-                <div className="application-row__logo">
-                  <BriefcaseBusiness
-                    size={17}
-                    strokeWidth={1.7}
-                  />
-                </div>
+                {application.status}
+              </span>
 
-                <div className="application-row__identity">
-                  <strong>
-                    {application.title}
-                  </strong>
-
-                  <span>
-                    {application.company}
-                  </span>
-                </div>
-
-                <div className="application-row__details">
-                  <span>
-                    {application.appliedAt}
-                  </span>
-
-                  <small>
-                    Applied
-                  </small>
-                </div>
-
-                <span
-                  className={`application-status application-status--${application.status.toLowerCase()}`}
-                >
-                  {application.status}
-                </span>
-
-                <ArrowUpRight
-                  size={16}
-                  strokeWidth={1.7}
-                />
-              </button>
-            )
-          )
+              <ArrowUpRight size={16} strokeWidth={1.7} />
+            </button>
+          ))
         ) : (
-          <div className="applications-page__empty">
-            No applications yet.
-          </div>
+          <div className="applications-page__empty">No applications yet.</div>
         )}
       </section>
     </div>
