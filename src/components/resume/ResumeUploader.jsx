@@ -1,38 +1,142 @@
-import { FileUp } from "lucide-react";
-import { useRef, useState } from "react";
-import { useProfile } from "../../context/ProfileContext";
+import {
+  Eye,
+  FileUp,
+} from "lucide-react";
+
+import {
+  useRef,
+  useState,
+} from "react";
+
+import {
+  useProfile,
+} from "../../context/ProfileContext";
+
 import "./ResumeUploader.css";
 
 function ResumeUploader() {
-  const inputRef = useRef(null);
-  const [error, setError] = useState("");
-  const { replaceResume } = useProfile();
+  const inputRef =
+    useRef(null);
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const {
+    replaceResume,
+    getResumeDownloadUrl,
+  } = useProfile();
 
   function handleFile(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.type !== "application/pdf") {
-      setError("Please choose a PDF file.");
-      event.target.value = "";
+    const file =
+      event.target.files?.[0];
+
+    if (!file) {
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Resume must be smaller than 5 MB.");
+
+    if (
+      file.type !==
+      "application/pdf"
+    ) {
+      setError(
+        "Please choose a PDF file."
+      );
+
       event.target.value = "";
+
       return;
     }
+
+    if (
+      file.size >
+      5 * 1024 * 1024
+    ) {
+      setError(
+        "Resume must be smaller than 5 MB."
+      );
+
+      event.target.value = "";
+
+      return;
+    }
+
     setError("");
-    replaceResume(file);
+
+    void replaceResume(file);
+
     event.target.value = "";
+  }
+
+  async function handleViewResume() {
+    setError("");
+
+    const downloadUrl =
+      await getResumeDownloadUrl();
+
+    if (!downloadUrl) {
+      setError(
+        "No resume is available."
+      );
+
+      return;
+    }
+
+    window.open(
+      downloadUrl,
+      "_blank",
+      "noopener,noreferrer"
+    );
   }
 
   return (
     <div className="resume-uploader">
-      <input ref={inputRef} type="file" accept=".pdf,application/pdf" onChange={handleFile} hidden />
-      <button type="button" onClick={() => inputRef.current?.click()}><FileUp size={15} strokeWidth={1.8}/>Replace resume</button>
-      <span>PDF · Maximum 5 MB</span>
-      {error && <p>{error}</p>}
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={handleFile}
+        hidden
+      />
+
+      <button
+        type="button"
+        onClick={() =>
+          inputRef.current?.click()
+        }
+      >
+        <FileUp
+          size={15}
+          strokeWidth={1.8}
+        />
+
+        Replace resume
+      </button>
+
+      <button
+        type="button"
+        onClick={
+          handleViewResume
+        }
+      >
+        <Eye
+          size={15}
+          strokeWidth={1.8}
+        />
+
+        View resume
+      </button>
+
+      <span>
+        PDF · Maximum 5 MB
+      </span>
+
+      {error && (
+        <p>{error}</p>
+      )}
     </div>
   );
 }
+
 export default ResumeUploader;

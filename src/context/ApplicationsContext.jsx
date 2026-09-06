@@ -6,50 +6,35 @@ import {
   useState,
 } from "react";
 
-const ApplicationsContext = createContext(null);
+import {
+  useMutation,
+  useQuery,
+} from "convex/react";
 
-const initialApplications = [
-  {
-    id: "application-bayan",
-    jobId: "bayan-software",
+import {
+  api,
+} from "../../convex/_generated/api";
 
-    title: "Junior Software Engineer",
-    company: "Bayan Systems",
-
-    location: "Cebu City",
-    setup: "Hybrid",
-    salary: "₱35K – ₱48K",
-
-    match: 84,
-
-    resume: "Tugma Resume",
-
-    status: "Viewed",
-
-    appliedAt: "Sep 1, 2026",
-
-    timeline: [
-      {
-        id: "sent",
-        label: "Application sent",
-        date: "Sep 1",
-      },
-      {
-        id: "viewed",
-        label: "Viewed by employer",
-        date: "Sep 2",
-      },
-    ],
-  },
-];
+const ApplicationsContext =
+  createContext(null);
 
 export function ApplicationsProvider({
   children,
 }) {
-  const [
-    applications,
-    setApplications,
-  ] = useState(initialApplications);
+  const convexApplications =
+    useQuery(
+      api.applications.current
+    );
+
+  const submitToConvex =
+    useMutation(
+      api.applications.submit
+    );
+
+  const withdrawFromConvex =
+    useMutation(
+      api.applications.withdraw
+    );
 
   const [
     pendingJob,
@@ -60,6 +45,25 @@ export function ApplicationsProvider({
     confirmationMessage,
     setConfirmationMessage,
   ] = useState("");
+
+  const applications =
+    useMemo(() => {
+      if (!convexApplications) {
+        return [];
+      }
+
+      return convexApplications.map(
+        (application) => ({
+          ...application,
+
+          /*
+           * Existing Tugma components
+           * expect application.id.
+           */
+          id: application._id,
+        })
+      );
+    }, [convexApplications]);
 
   const startApplication =
     useCallback((job) => {
@@ -76,8 +80,10 @@ export function ApplicationsProvider({
       (jobId) => {
         return applications.some(
           (application) =>
-            application.jobId === jobId &&
-            application.status !== "Withdrawn"
+            application.jobId ===
+              jobId &&
+            application.status !==
+              "Withdrawn"
         );
       },
       [applications]
@@ -85,7 +91,7 @@ export function ApplicationsProvider({
 
   const submitApplication =
     useCallback(
-      (resume) => {
+      async (resume) => {
         if (!pendingJob) {
           return;
         }
@@ -104,140 +110,122 @@ export function ApplicationsProvider({
           return;
         }
 
-        const today =
-          new Intl.DateTimeFormat(
-            "en-PH",
-            {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }
-          ).format(new Date());
+        const company =
+          pendingJob.company;
 
-        const newApplication = {
-          id: `application-${Date.now()}`,
+        try {
+          await submitToConvex({
+            jobId:
+              pendingJob.id,
 
-          jobId: pendingJob.id,
+            title:
+              pendingJob.title,
 
-          title: pendingJob.title,
-          company: pendingJob.company,
+            company:
+              pendingJob.company,
 
-          location:
-            pendingJob.location,
+            location:
+              pendingJob.location,
 
-          setup:
-            pendingJob.setup,
+            setup:
+              pendingJob.setup,
 
-          salary:
-            pendingJob.salary,
+            salary:
+              pendingJob.salary,
 
-          match:
-            pendingJob.match,
+            match:
+              pendingJob.match,
 
-          resume,
+            resume,
+          });
 
-          status: "Applied",
+          setConfirmationMessage(
+            `Application sent to ${company}`
+          );
 
-          appliedAt: today,
+          setTimeout(() => {
+            setConfirmationMessage("");
+          }, 3200);
 
-          timeline: [
-            {
-              id: "sent",
-              label:
-                "Application sent",
-              date: today,
-            },
-          ],
-        };
-
-        setApplications(
-          (current) => [
-            newApplication,
-            ...current,
-          ]
-        );
-
-        setConfirmationMessage(
-          `Application sent to ${pendingJob.company}`
-        );
-
-        setTimeout(() => {
-          setConfirmationMessage("");
-        }, 3200);
-
-        setPendingJob(null);
+          setPendingJob(null);
+        } catch (error) {
+          console.error(
+            "Failed to submit application:",
+            error
+          );
+        }
       },
       [
         applications,
         pendingJob,
+        submitToConvex,
       ]
     );
 
-    const withdrawApplication = useCallback((applicationId) => {
-      const today = new Intl.DateTimeFormat("en-PH", {
-        month: "short",
-        day: "numeric",
-      }).format(new Date());
+  const withdrawApplication =
+    useCallback(
+      async (
+        applicationId
+      ) => {
+        try {
+          await withdrawFromConvex({
+            applicationId,
+          });
+        } catch (error) {
+          console.error(
+            "Failed to withdraw application:",
+            error
+          );
+        }
+      },
+      [
+        withdrawFromConvex,
+      ]
+    );
 
-      setApplications((current) =>
-        current.map((application) => {
-          if (application.id !== applicationId) {
-            return application;
-          }
+  const value =
+    useMemo(
+      () => ({
+        applications,
 
-          if (application.status === "Withdrawn") {
-            return application;
-          }
+        pendingJob,
 
-          return {
-            ...application,
+        confirmationMessage,
 
-            status: "Withdrawn",
+        startApplication,
 
-            timeline: [
-              ...application.timeline,
+        cancelApplication,
 
-              {
-                id: `withdrawn-${Date.now()}`,
+        submitApplication,
 
-                label: "Application withdrawn",
+        withdrawApplication,
 
-                date: today,
-              },
-            ],
-          };
-        }),
-      );
-    }, []);
+        hasApplied,
 
-  const value = useMemo(
-    () => ({
-      applications,
+        isApplicationsLoading:
+          convexApplications ===
+          undefined,
+      }),
+      [
+        applications,
 
-      pendingJob,
-      confirmationMessage,
+        pendingJob,
 
-      startApplication,
-      cancelApplication,
-      submitApplication,
-      withdrawApplication,
+        confirmationMessage,
 
-      hasApplied,
-    }),
-    [
-      applications,
+        startApplication,
 
-      pendingJob,
-      confirmationMessage,
+        cancelApplication,
 
-      startApplication,
-      cancelApplication,
-      submitApplication,
-      withdrawApplication,
+        submitApplication,
 
-      hasApplied,
-    ]
-  );
+        withdrawApplication,
+
+        hasApplied,
+
+        convexApplications,
+      ]
+    );
 
   return (
     <ApplicationsContext.Provider

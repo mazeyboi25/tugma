@@ -15,6 +15,8 @@ import CareerPage from "./pages/CareerPage";
 import MessagesPage from "./pages/MessagesPage";
 import SettingsPage from "./pages/SettingsPage";
 
+import AuthGate from "./components/auth/AuthGate";
+
 function renderPage(activePage) {
   if (activePage === "For you") return <ForYouPage />;
   if (activePage === "Saved") return <SavedPage />;
@@ -32,7 +34,7 @@ function App() {
   const { confirmationMessage } = useApplications();
 
   return (
-    <>
+    <AuthGate>
       <AppShell>
         {(activePage) => (
           <PageTransition pageKey={activePage}>
@@ -40,9 +42,13 @@ function App() {
           </PageTransition>
         )}
       </AppShell>
+
       <ApplicationModal />
-      <ApplicationToast message={confirmationMessage} />
-    </>
+
+      <ApplicationToast
+        message={confirmationMessage}
+      />
+    </AuthGate>
   );
 }
 
