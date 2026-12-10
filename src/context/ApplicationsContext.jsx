@@ -46,6 +46,11 @@ export function ApplicationsProvider({
     setConfirmationMessage,
   ] = useState("");
 
+  const [
+    submitError,
+    setSubmitError,
+  ] = useState("");
+
   const applications =
     useMemo(() => {
       if (!convexApplications) {
@@ -67,11 +72,13 @@ export function ApplicationsProvider({
 
   const startApplication =
     useCallback((job) => {
+      setSubmitError("");
       setPendingJob(job);
     }, []);
 
   const cancelApplication =
     useCallback(() => {
+      setSubmitError("");
       setPendingJob(null);
     }, []);
 
@@ -118,24 +125,6 @@ export function ApplicationsProvider({
             jobId:
               pendingJob.id,
 
-            title:
-              pendingJob.title,
-
-            company:
-              pendingJob.company,
-
-            location:
-              pendingJob.location,
-
-            setup:
-              pendingJob.setup,
-
-            salary:
-              pendingJob.salary,
-
-            match:
-              pendingJob.match,
-
             resume,
           });
 
@@ -148,11 +137,19 @@ export function ApplicationsProvider({
           }, 3200);
 
           setPendingJob(null);
+
+          return true;
         } catch (error) {
           console.error(
             "Failed to submit application:",
             error
           );
+
+          setSubmitError(
+            "We couldn't send this application. The job may have closed. Refresh and try again."
+          );
+
+          return false;
         }
       },
       [
@@ -192,6 +189,8 @@ export function ApplicationsProvider({
 
         confirmationMessage,
 
+        submitError,
+
         startApplication,
 
         cancelApplication,
@@ -212,6 +211,8 @@ export function ApplicationsProvider({
         pendingJob,
 
         confirmationMessage,
+
+        submitError,
 
         startApplication,
 

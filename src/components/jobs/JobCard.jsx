@@ -11,6 +11,14 @@ import MatchRing from "./MatchRing";
 
 import "./JobCard.css";
 
+const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+function formatPosted(postedAt) {
+  const hours = Math.round((postedAt - Date.now()) / 3_600_000);
+  if (hours > -24) return relativeTime.format(hours, "hour");
+  return relativeTime.format(Math.round(hours / 24), "day");
+}
+
 function JobCard({
   job,
   onOpen,
@@ -34,7 +42,7 @@ function JobCard({
 
           <div>
             <strong>{job.company}</strong>
-            <span>{job.posted}</span>
+            <span>{formatPosted(job.postedAt)}</span>
           </div>
         </div>
 

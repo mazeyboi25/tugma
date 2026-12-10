@@ -95,3 +95,31 @@
       repeat(2, minmax(0, 1fr));
   }
 }
+.saved-page__unavailable {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: var(--color-text-soft);
+  background: var(--color-surface-soft);
+
+  border-radius: 12px;
+
+  font-size: 13px;
+}
+
+.saved-page__unavailable button {
+  color: var(--color-primary-dark);
+
+  font-weight: 600;
+}
+
+.saved-page__loading {
+  color: var(--color-text-muted);
+
+  font-size: 13px;
+}

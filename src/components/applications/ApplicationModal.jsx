@@ -22,6 +22,7 @@ function ApplicationModal() {
     pendingJob,
     cancelApplication,
     submitApplication,
+    submitError,
     hasApplied,
   } = useApplications();
 
@@ -40,9 +41,10 @@ function ApplicationModal() {
     cancelApplication();
   }
 
-  function handleSubmit() {
-    submitApplication(selectedResume);
-    setSelectedResume("Tugma Resume");
+  async function handleSubmit() {
+    if (await submitApplication(selectedResume)) {
+      setSelectedResume("Tugma Resume");
+    }
   }
 
   return (
@@ -269,6 +271,15 @@ function ApplicationModal() {
                     Send application
                   </button>
                 </div>
+
+                {submitError && (
+                  <p
+                    className="application-modal__error"
+                    role="alert"
+                  >
+                    {submitError}
+                  </p>
+                )}
 
                 <p className="application-modal__note">
                   Nothing will be

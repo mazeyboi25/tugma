@@ -11,7 +11,8 @@ import {
   useSavedJobs,
 } from "../context/SavedJobsContext";
 
-import { jobs } from "../data/jobs";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 import "./SavedPage.css";
 
@@ -23,12 +24,31 @@ function SavedPage() {
     savedJobIds,
     toggleSavedJob,
     isSaved,
+    isSavedJobsLoading,
   } = useSavedJobs();
+
+  const liveJobs =
+    useQuery(api.jobs.listOpen);
+
+  const jobs = liveJobs ?? [];
 
   const savedJobs = jobs.filter(
     (job) =>
       savedJobIds.includes(job.id)
   );
+
+  // Saved listings that have since closed (or were removed) can't render as cards.
+  const unavailableIds =
+    liveJobs === undefined
+      ? []
+      : savedJobIds.filter(
+          (id) =>
+            !jobs.some((job) => job.id === id)
+        );
+
+  const isLoading =
+    liveJobs === undefined ||
+    isSavedJobsLoading;
 
   return (
     <div className="saved-page">
@@ -43,7 +63,32 @@ function SavedPage() {
         </p>
       </header>
 
-      {savedJobs.length > 0 ? (
+      {unavailableIds.length > 0 && (
+        <div className="saved-page__unavailable">
+          <span>
+            {unavailableIds.length === 1
+              ? "1 saved listing is no longer available."
+              : `${unavailableIds.length} saved listings are no longer available.`}
+          </span>
+
+          <button
+            type="button"
+            onClick={() =>
+              unavailableIds.forEach((id) =>
+                toggleSavedJob({ id })
+              )
+            }
+          >
+            Remove
+          </button>
+        </div>
+      )}
+
+      {isLoading ? (
+        <p className="saved-page__loading">
+          Loading saved jobs…
+        </p>
+      ) : savedJobs.length > 0 ? (
         <div className="saved-page__grid">
           {savedJobs.map((job) => (
             <JobCard

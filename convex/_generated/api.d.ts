@@ -10,7 +10,10 @@
 
 import type * as applications from "../applications.js";
 import type * as convex from "../convex.js";
+import type * as employers from "../employers.js";
 import type * as evidence from "../evidence.js";
+import type * as jobs from "../jobs.js";
+import type * as lib_jobView from "../lib/jobView.js";
 import type * as profiles from "../profiles.js";
 import type * as resumeStorage from "../resumeStorage.js";
 import type * as resumes from "../resumes.js";
@@ -26,7 +29,10 @@ import type {
 declare const fullApi: ApiFromModules<{
   applications: typeof applications;
   convex: typeof convex;
+  employers: typeof employers;
   evidence: typeof evidence;
+  jobs: typeof jobs;
+  "lib/jobView": typeof lib_jobView;
   profiles: typeof profiles;
   resumeStorage: typeof resumeStorage;
   resumes: typeof resumes;

@@ -88,6 +88,86 @@ export default defineSchema({
     ["userId"]
   ),
 
+  // Companies that post jobs. Only "verified" employers' jobs are shown.
+  employers: defineTable({
+    ownerId: v.id("users"),
+
+    name: v.string(),
+
+    registrationType: v.union(
+      v.literal("DTI"),
+      v.literal("SEC"),
+      v.literal("CDA")
+    ),
+
+    registrationNumber: v.string(),
+
+    website: v.optional(
+      v.string()
+    ),
+
+    status: v.union(
+      v.literal("pending"),
+      v.literal("verified"),
+      v.literal("rejected")
+    ),
+
+    createdAt: v.number(),
+
+    updatedAt: v.number(),
+  }).index(
+    "by_owner_id",
+    ["ownerId"]
+  ),
+
+  jobs: defineTable({
+    employerId: v.id("employers"),
+
+    title: v.string(),
+
+    description: v.string(),
+
+    location: v.string(),
+
+    setup: v.union(
+      v.literal("Remote"),
+      v.literal("Hybrid"),
+      v.literal("On-site")
+    ),
+
+    type: v.union(
+      v.literal("Full-time"),
+      v.literal("Part-time"),
+      v.literal("Contract"),
+      v.literal("Internship")
+    ),
+
+    salaryMin: v.number(),
+
+    salaryMax: v.number(),
+
+    skills: v.array(
+      v.string()
+    ),
+
+    status: v.union(
+      v.literal("open"),
+      v.literal("closed")
+    ),
+
+    postedAt: v.number(),
+
+    updatedAt: v.number(),
+  })
+    .index(
+      "by_status",
+      ["status"]
+    )
+    .index(
+      "by_employer_id",
+      ["employerId"]
+    ),
+
   applications: defineTable({
     userId: v.id("users"),
 

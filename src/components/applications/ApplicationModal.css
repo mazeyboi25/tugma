@@ -436,3 +436,14 @@ button {
 
   cursor: pointer;
 }
+.application-modal__error {
+  margin-top: 12px;
+  padding: 9px 11px;
+
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+
+  border-radius: 10px;
+
+  font-size: 12px;
+}

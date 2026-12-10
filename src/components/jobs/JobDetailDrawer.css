@@ -316,3 +316,12 @@
 
   cursor: not-allowed;
 }
+.job-drawer__description {
+  margin-top: 9px;
+
+  color: var(--color-text-soft);
+
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}

@@ -15,11 +15,14 @@ import {
   useSavedJobs,
 } from "../context/SavedJobsContext";
 
-import { jobs } from "../data/jobs";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 import "./DiscoverPage.css";
 
 function DiscoverPage() {
+  const liveJobs =
+    useQuery(api.jobs.listOpen);
   const [selectedJob, setSelectedJob] =
     useState(null);
 
@@ -39,6 +42,11 @@ function DiscoverPage() {
     toggleSavedJob,
     isSaved,
   } = useSavedJobs();
+
+  const jobs = useMemo(
+    () => liveJobs ?? [],
+    [liveJobs]
+  );
 
   const locations = [
     "All",
@@ -87,6 +95,7 @@ function DiscoverPage() {
       );
     });
   }, [
+    jobs,
     query,
     setupFilter,
     locationFilter,
@@ -266,15 +275,36 @@ function DiscoverPage() {
         </div>
       ) : (
         <div className="discover-page__empty">
-          <strong>
-            No close matches found.
-          </strong>
+          {liveJobs === undefined ? (
+            <strong>
+              Loading listings…
+            </strong>
+          ) : jobs.length === 0 ? (
+            <>
+              <strong>
+                No listings yet.
+              </strong>
 
-          <span>
-            Try a broader job title,
-            another location, lower salary,
-            or different work setup.
-          </span>
+              <span>
+                Every job on Tugma is posted
+                by an employer we've verified,
+                so new roles appear as
+                companies join.
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>
+                No close matches found.
+              </strong>
+
+              <span>
+                Try a broader job title,
+                another location, lower salary,
+                or different work setup.
+              </span>
+            </>
+          )}
         </div>
       )}
 
