@@ -24,83 +24,6 @@ import {
 const EvidenceContext =
   createContext(null);
 
-export const initialEvidence = {
-  projects: [
-    {
-      id: "mazedocs",
-      name: "MazeDocs",
-      url: "https://mazedocs.vercel.app",
-      summary:
-        "Document utility focused on practical PDF workflows.",
-      skills: [
-        "JavaScript",
-        "HTML/CSS",
-      ],
-    },
-    {
-      id: "mazecut",
-      name: "MazeCut",
-      url: "https://mazecut.vercel.app",
-      summary:
-        "Browser-based media utility with a focused editing workflow.",
-      skills: [
-        "JavaScript",
-        "HTML/CSS",
-      ],
-    },
-    {
-      id: "mazelens",
-      name: "MazeLens",
-      url: "https://mazelens.vercel.app",
-      summary:
-        "Visual utility project demonstrating polished front-end interaction.",
-      skills: [
-        "JavaScript",
-        "HTML/CSS",
-      ],
-    },
-    {
-      id: "mazeflow",
-      name: "MazeFlow",
-      url: "https://mazeflow.vercel.app",
-      summary:
-        "Workflow-oriented web project built around clear states and navigation.",
-      skills: [
-        "JavaScript",
-        "MySQL",
-      ],
-    },
-  ],
-
-  certificates: [
-    {
-      id: "ai-beginners",
-      name: "AI for Beginners",
-      issuer: "Certificate",
-      year: "2026",
-    },
-  ],
-
-  links: [
-    {
-      id: "portfolio",
-      label: "Portfolio",
-      url: "https://mazeyboi.is-a.dev",
-    },
-    {
-      id: "github",
-      label: "GitHub",
-      url: "https://github.com/mazeyboi25",
-    },
-    {
-      id: "linkedin",
-      label: "LinkedIn",
-      url:
-        "https://www.linkedin.com/in/kyle-ochavillo-44270b413",
-    },
-  ],
-};
-
 export function EvidenceProvider({
   children,
 }) {
@@ -174,11 +97,24 @@ export function EvidenceProvider({
     migrationStarted.current =
       true;
 
+    // Only import evidence this browser saved before accounts existed;
+    // a new user starts empty.
     const storedEvidence =
       readStoredValue(
         "tugma.evidence",
-        initialEvidence
+        null
       );
+
+    if (
+      !storedEvidence ||
+      ![
+        storedEvidence.projects,
+        storedEvidence.certificates,
+        storedEvidence.links,
+      ].every(Array.isArray)
+    ) {
+      return;
+    }
 
     async function migrateEvidence() {
       try {

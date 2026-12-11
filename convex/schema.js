@@ -23,6 +23,11 @@ export default defineSchema({
       v.string()
     ),
 
+    // Throttles presigned resume uploads (see resumes.claimUploadSlot).
+    lastResumeUploadAt: v.optional(
+      v.number()
+    ),
+
     createdAt: v.number(),
   }).index(
     "by_clerk_id",
