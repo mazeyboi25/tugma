@@ -1,6 +1,6 @@
 import {
+  ArrowUpRight,
   Check,
-  FileText,
   X,
 } from "lucide-react";
 
@@ -8,8 +8,6 @@ import {
   AnimatePresence,
   motion,
 } from "motion/react";
-
-import { useState } from "react";
 
 import {
   useApplications,
@@ -26,25 +24,19 @@ function ApplicationModal() {
     hasApplied,
   } = useApplications();
 
-  const [
-    selectedResume,
-    setSelectedResume,
-  ] = useState("Tugma Resume");
-
   const alreadyApplied =
     pendingJob
       ? hasApplied(pendingJob.id)
       : false;
 
   function handleCancel() {
-    setSelectedResume("Tugma Resume");
     cancelApplication();
   }
 
-  async function handleSubmit() {
-    if (await submitApplication(selectedResume)) {
-      setSelectedResume("Tugma Resume");
-    }
+  // The link opens the source's application page in a new tab (native navigation,
+  // so popup blockers allow it); this records the application in the tracker.
+  function handleContinue() {
+    submitApplication();
   }
 
   return (
@@ -147,80 +139,12 @@ function ApplicationModal() {
               </div>
             ) : (
               <>
-                <section className="application-modal__section">
-                  <span className="application-modal__label">
-                    Resume
-                  </span>
-
-                  <p className="application-modal__helper">
-                    Choose what you
-                    want to send with
-                    this application.
-                  </p>
-
-                  <div className="application-modal__resumes">
-                    {[
-                      {
-                        name:
-                          "Tugma Resume",
-                        description:
-                          "Optimized from your Tugma profile",
-                      },
-                      {
-                        name:
-                          "Original Resume",
-                        description:
-                          "Your uploaded PDF resume",
-                      },
-                    ].map((resume) => {
-                      const active =
-                        selectedResume ===
-                        resume.name;
-
-                      return (
-                        <button
-                          key={resume.name}
-                          type="button"
-                          className={
-                            active
-                              ? "application-resume application-resume--active"
-                              : "application-resume"
-                          }
-                          onClick={() =>
-                            setSelectedResume(
-                              resume.name
-                            )
-                          }
-                        >
-                          <div className="application-resume__icon">
-                            <FileText
-                              size={18}
-                              strokeWidth={1.7}
-                            />
-                          </div>
-
-                          <div>
-                            <strong>
-                              {resume.name}
-                            </strong>
-
-                            <span>
-                              {
-                                resume.description
-                              }
-                            </span>
-                          </div>
-
-                          <span className="application-resume__radio">
-                            {active && (
-                              <span />
-                            )}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
+                <p className="application-modal__helper">
+                  Applications for this job are
+                  handled on {pendingJob.sourceLabel}.
+                  Tugma will add it to your
+                  Applications so you can follow up.
+                </p>
 
                 <div className="application-modal__summary">
                   <div>
@@ -263,13 +187,25 @@ function ApplicationModal() {
                     Not yet
                   </button>
 
-                  <button
-                    type="button"
+                  <a
                     className="application-modal__submit"
-                    onClick={handleSubmit}
+                    href={pendingJob.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleContinue}
+                    onAuxClick={(event) => {
+                      // Middle-click opens the page too, so record it the same way.
+                      if (event.button === 1) handleContinue();
+                    }}
                   >
-                    Send application
-                  </button>
+                    Continue to{" "}
+                    {pendingJob.sourceLabel}
+
+                    <ArrowUpRight
+                      size={15}
+                      strokeWidth={1.8}
+                    />
+                  </a>
                 </div>
 
                 {submitError && (
@@ -277,14 +213,20 @@ function ApplicationModal() {
                     className="application-modal__error"
                     role="alert"
                   >
-                    {submitError}
+                    {submitError}{" "}
+                    <button
+                      type="button"
+                      className="application-modal__retry"
+                      onClick={handleContinue}
+                    >
+                      Try saving again
+                    </button>
                   </p>
                 )}
 
                 <p className="application-modal__note">
-                  Nothing will be
-                  submitted until you
-                  press Send application.
+                  Tugma doesn't send anything
+                  to the employer for you.
                 </p>
               </>
             )}

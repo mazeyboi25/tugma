@@ -204,3 +204,21 @@
 .job-card__footer button:hover {
     color: var(--color-primary);
 }
+
+.job-card__logo {
+    overflow: hidden;
+}
+
+.job-card__logo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    background: var(--color-surface);
+}
+
+.job-card__source {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}

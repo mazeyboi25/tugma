@@ -28,14 +28,9 @@ function SavedPage() {
   } = useSavedJobs();
 
   const liveJobs =
-    useQuery(api.jobs.listOpen);
+    useQuery(api.jobs.listSaved);
 
-  const jobs = liveJobs ?? [];
-
-  const savedJobs = jobs.filter(
-    (job) =>
-      savedJobIds.includes(job.id)
-  );
+  const savedJobs = liveJobs ?? [];
 
   // Saved listings that have since closed (or were removed) can't render as cards.
   const unavailableIds =
@@ -43,7 +38,7 @@ function SavedPage() {
       ? []
       : savedJobIds.filter(
           (id) =>
-            !jobs.some((job) => job.id === id)
+            !savedJobs.some((job) => job.id === id)
         );
 
   const isLoading =

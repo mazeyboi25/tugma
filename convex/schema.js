@@ -88,84 +88,83 @@ export default defineSchema({
     ["userId"]
   ),
 
-  // Companies that post jobs. Only "verified" employers' jobs are shown.
-  employers: defineTable({
-    ownerId: v.id("users"),
-
-    name: v.string(),
-
-    registrationType: v.union(
-      v.literal("DTI"),
-      v.literal("SEC"),
-      v.literal("CDA")
-    ),
-
-    registrationNumber: v.string(),
-
-    website: v.optional(
-      v.string()
-    ),
-
-    status: v.union(
-      v.literal("pending"),
-      v.literal("verified"),
-      v.literal("rejected")
-    ),
-
-    createdAt: v.number(),
-
-    updatedAt: v.number(),
-  }).index(
-    "by_owner_id",
-    ["ownerId"]
-  ),
-
+  // Listings pulled from external job APIs (see convex/jobSync.js). Never edited by users.
   jobs: defineTable({
-    employerId: v.id("employers"),
+    source: v.union(
+      v.literal("himalayas"),
+      v.literal("jobicy")
+    ),
+
+    externalId: v.string(),
 
     title: v.string(),
 
-    description: v.string(),
+    company: v.string(),
+
+    companyLogo: v.optional(
+      v.string()
+    ),
 
     location: v.string(),
 
-    setup: v.union(
-      v.literal("Remote"),
-      v.literal("Hybrid"),
-      v.literal("On-site")
+    setup: v.string(),
+
+    type: v.string(),
+
+    salaryMin: v.optional(
+      v.number()
     ),
 
-    type: v.union(
-      v.literal("Full-time"),
-      v.literal("Part-time"),
-      v.literal("Contract"),
-      v.literal("Internship")
+    salaryMax: v.optional(
+      v.number()
     ),
 
-    salaryMin: v.number(),
+    salaryCurrency: v.optional(
+      v.string()
+    ),
 
-    salaryMax: v.number(),
+    salaryPeriod: v.optional(
+      v.string()
+    ),
+
+    description: v.string(),
+
+    tags: v.array(
+      v.string()
+    ),
 
     skills: v.array(
       v.string()
     ),
 
-    status: v.union(
-      v.literal("open"),
-      v.literal("closed")
-    ),
+    applyUrl: v.string(),
+
+    sourceUrl: v.string(),
 
     postedAt: v.number(),
 
-    updatedAt: v.number(),
+    expiresAt: v.optional(
+      v.number()
+    ),
+
+    // Last sync that saw this job; jobs the sources stop returning get removed.
+    fetchedAt: v.number(),
   })
     .index(
-      "by_status",
-      ["status"]
+      "by_source_external",
+      ["source", "externalId"]
     )
     .index(
-      "by_employer_id",
-      ["employerId"]
+      "by_posted",
+      ["postedAt"]
+    )
+    .index(
+      "by_fetched",
+      ["fetchedAt"]
+    )
+    .index(
+      "by_expires",
+      ["expiresAt"]
     ),
 
   applications: defineTable({

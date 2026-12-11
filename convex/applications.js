@@ -92,8 +92,6 @@ export const submit =
   mutation({
     args: {
       jobId: v.string(),
-
-      resume: v.string(),
     },
 
     handler: async (
@@ -110,13 +108,10 @@ export const submit =
       const job =
         jobId && (await ctx.db.get(jobId));
 
-      const employer =
-        job && (await ctx.db.get(job.employerId));
-
+      // The application itself happens on the source site; this records it in the tracker.
       if (
         !job ||
-        job.status !== "open" ||
-        employer?.status !== "verified"
+        (job.expiresAt && job.expiresAt < Date.now())
       ) {
         throw new Error(
           "This job is no longer accepting applications"
@@ -126,7 +121,6 @@ export const submit =
       const jobView =
         toJobView(
           job,
-          employer,
           await getProfileSkills(ctx, user._id)
         );
 
@@ -202,7 +196,7 @@ export const submit =
             jobView.match,
 
           resume:
-            args.resume,
+            `Applied on ${jobView.sourceLabel}`,
 
           status:
             "Applied",
@@ -214,7 +208,7 @@ export const submit =
               id: `sent-${now}`,
 
               label:
-                "Application sent",
+                `Applied on ${jobView.sourceLabel}`,
 
               date:
                 appliedAt,

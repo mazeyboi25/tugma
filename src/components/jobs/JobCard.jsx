@@ -7,6 +7,7 @@ import {
 
 import { motion } from "motion/react";
 
+import CompanyLogo from "./CompanyLogo";
 import MatchRing from "./MatchRing";
 
 import "./JobCard.css";
@@ -37,12 +38,22 @@ function JobCard({
       <div className="job-card__top">
         <div className="job-card__company">
           <div className="job-card__logo">
-            {job.companyInitials}
+            <CompanyLogo key={job.id} job={job} />
           </div>
 
           <div>
             <strong>{job.company}</strong>
-            <span>{formatPosted(job.postedAt)}</span>
+            <span>
+              {formatPosted(job.postedAt)} · via{" "}
+              <a
+                className="job-card__source"
+                href={job.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {job.sourceLabel}
+              </a>
+            </span>
           </div>
         </div>
 

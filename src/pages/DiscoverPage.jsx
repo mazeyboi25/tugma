@@ -32,8 +32,9 @@ function DiscoverPage() {
   const [setupFilter, setSetupFilter] =
     useState("All");
 
-  const [minimumSalary, setMinimumSalary] =
-    useState(0);
+  // Salaries come in different currencies and periods, so filter on whether one is listed.
+  const [salaryListedOnly, setSalaryListedOnly] =
+    useState(false);
 
   const [locationFilter, setLocationFilter] =
     useState("All");
@@ -65,6 +66,7 @@ function DiscoverPage() {
         job.company,
         job.location,
         job.setup,
+        ...job.tags,
         ...job.skills,
       ]
         .join(" ")
@@ -85,7 +87,8 @@ function DiscoverPage() {
         job.location === locationFilter;
 
       const matchesSalary =
-        job.salaryMax >= minimumSalary;
+        !salaryListedOnly ||
+        job.hasSalary;
 
       return (
         matchesSearch &&
@@ -99,7 +102,7 @@ function DiscoverPage() {
     query,
     setupFilter,
     locationFilter,
-    minimumSalary,
+    salaryListedOnly,
   ]);
 
   return (
@@ -215,35 +218,23 @@ function DiscoverPage() {
 
         <label>
           <span>
-            Minimum salary
+            Salary
           </span>
 
           <select
-            value={minimumSalary}
+            value={salaryListedOnly ? "listed" : "any"}
             onChange={(event) =>
-              setMinimumSalary(
-                Number(event.target.value)
+              setSalaryListedOnly(
+                event.target.value === "listed"
               )
             }
           >
-            <option value={0}>
-              Any salary
+            <option value="any">
+              Any
             </option>
 
-            <option value={25000}>
-              ₱25K+
-            </option>
-
-            <option value={30000}>
-              ₱30K+
-            </option>
-
-            <option value={35000}>
-              ₱35K+
-            </option>
-
-            <option value={40000}>
-              ₱40K+
+            <option value="listed">
+              Salary listed
             </option>
           </select>
         </label>
@@ -286,10 +277,10 @@ function DiscoverPage() {
               </strong>
 
               <span>
-                Every job on Tugma is posted
-                by an employer we've verified,
-                so new roles appear as
-                companies join.
+                Tugma refreshes real remote
+                jobs open to the Philippines
+                every few hours. Check back
+                soon.
               </span>
             </>
           ) : (

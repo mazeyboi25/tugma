@@ -115,7 +115,7 @@ function ApplicationDetailDrawer({
                   <FileText size={16} strokeWidth={1.7} />
 
                   <div>
-                    <span>Resume</span>
+                    <span>Submitted</span>
 
                     <strong>{application.resume}</strong>
                   </div>

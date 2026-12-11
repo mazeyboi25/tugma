@@ -10,10 +10,13 @@
 
 import type * as applications from "../applications.js";
 import type * as convex from "../convex.js";
-import type * as employers from "../employers.js";
+import type * as crons from "../crons.js";
 import type * as evidence from "../evidence.js";
+import type * as jobSync from "../jobSync.js";
 import type * as jobs from "../jobs.js";
+import type * as lib_jobSources from "../lib/jobSources.js";
 import type * as lib_jobView from "../lib/jobView.js";
+import type * as lib_skills from "../lib/skills.js";
 import type * as profiles from "../profiles.js";
 import type * as resumeStorage from "../resumeStorage.js";
 import type * as resumes from "../resumes.js";
@@ -29,10 +32,13 @@ import type {
 declare const fullApi: ApiFromModules<{
   applications: typeof applications;
   convex: typeof convex;
-  employers: typeof employers;
+  crons: typeof crons;
   evidence: typeof evidence;
+  jobSync: typeof jobSync;
   jobs: typeof jobs;
+  "lib/jobSources": typeof lib_jobSources;
   "lib/jobView": typeof lib_jobView;
+  "lib/skills": typeof lib_skills;
   profiles: typeof profiles;
   resumeStorage: typeof resumeStorage;
   resumes: typeof resumes;

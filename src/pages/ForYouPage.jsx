@@ -90,8 +90,9 @@ function ForYouPage() {
 
         {liveJobs?.length === 0 && (
           <p className="for-you__empty">
-            No verified listings yet. New roles
-            appear here as employers join Tugma.
+            No listings right now. Tugma refreshes
+            real remote jobs open to the Philippines
+            every few hours.
           </p>
         )}
 

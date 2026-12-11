@@ -98,7 +98,7 @@ export function ApplicationsProvider({
 
   const submitApplication =
     useCallback(
-      async (resume) => {
+      async () => {
         if (!pendingJob) {
           return;
         }
@@ -124,12 +124,10 @@ export function ApplicationsProvider({
           await submitToConvex({
             jobId:
               pendingJob.id,
-
-            resume,
           });
 
           setConfirmationMessage(
-            `Application sent to ${company}`
+            `${company} added to your Applications`
           );
 
           setTimeout(() => {
@@ -146,7 +144,7 @@ export function ApplicationsProvider({
           );
 
           setSubmitError(
-            "We couldn't send this application. The job may have closed. Refresh and try again."
+            `The ${pendingJob.sourceLabel} page opened, but we couldn't add this job to your Applications. It may have closed.`
           );
 
           return false;
