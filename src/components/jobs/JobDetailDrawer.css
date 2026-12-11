@@ -316,3 +316,39 @@
 
   cursor: not-allowed;
 }
+.job-drawer__description {
+  margin-top: 9px;
+
+  color: var(--color-text-soft);
+
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.job-drawer__logo {
+  overflow: hidden;
+}
+
+.job-drawer__logo img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  background: var(--color-surface);
+}
+
+.job-drawer__source {
+  margin-top: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: var(--color-primary-dark);
+
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

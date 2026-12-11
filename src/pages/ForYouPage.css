@@ -144,3 +144,10 @@
         grid-template-columns: 1fr;
     }
 }
+.for-you__empty {
+  margin-top: 16px;
+
+  color: var(--color-text-soft);
+
+  font-size: 13px;
+}

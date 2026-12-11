@@ -88,6 +88,85 @@ export default defineSchema({
     ["userId"]
   ),
 
+  // Listings pulled from external job APIs (see convex/jobSync.js). Never edited by users.
+  jobs: defineTable({
+    source: v.union(
+      v.literal("himalayas"),
+      v.literal("jobicy")
+    ),
+
+    externalId: v.string(),
+
+    title: v.string(),
+
+    company: v.string(),
+
+    companyLogo: v.optional(
+      v.string()
+    ),
+
+    location: v.string(),
+
+    setup: v.string(),
+
+    type: v.string(),
+
+    salaryMin: v.optional(
+      v.number()
+    ),
+
+    salaryMax: v.optional(
+      v.number()
+    ),
+
+    salaryCurrency: v.optional(
+      v.string()
+    ),
+
+    salaryPeriod: v.optional(
+      v.string()
+    ),
+
+    description: v.string(),
+
+    tags: v.array(
+      v.string()
+    ),
+
+    skills: v.array(
+      v.string()
+    ),
+
+    applyUrl: v.string(),
+
+    sourceUrl: v.string(),
+
+    postedAt: v.number(),
+
+    expiresAt: v.optional(
+      v.number()
+    ),
+
+    // Last sync that saw this job; jobs the sources stop returning get removed.
+    fetchedAt: v.number(),
+  })
+    .index(
+      "by_source_external",
+      ["source", "externalId"]
+    )
+    .index(
+      "by_posted",
+      ["postedAt"]
+    )
+    .index(
+      "by_fetched",
+      ["fetchedAt"]
+    )
+    .index(
+      "by_expires",
+      ["expiresAt"]
+    ),
+
   applications: defineTable({
     userId: v.id("users"),
 

@@ -174,12 +174,10 @@ export function ProfileProvider({
             .endYear,
       },
 
+      // No placeholder skills: match scores are computed from what the user actually saved.
       skills:
         convexProfile
-          ?.skills
-          ?.length
-          ? convexProfile.skills
-          : initialProfile.skills,
+          ?.skills ?? [],
 
       preferences: {
         roles:

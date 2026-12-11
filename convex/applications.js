@@ -7,6 +7,11 @@ import {
   v,
 } from "convex/values";
 
+import {
+  getProfileSkills,
+  toJobView,
+} from "./lib/jobView";
+
 async function getCurrentUser(ctx) {
   const identity =
     await ctx.auth.getUserIdentity();
@@ -87,20 +92,6 @@ export const submit =
   mutation({
     args: {
       jobId: v.string(),
-
-      title: v.string(),
-
-      company: v.string(),
-
-      location: v.string(),
-
-      setup: v.string(),
-
-      salary: v.string(),
-
-      match: v.number(),
-
-      resume: v.string(),
     },
 
     handler: async (
@@ -109,6 +100,29 @@ export const submit =
     ) => {
       const user =
         await getCurrentUser(ctx);
+
+      // Job details and match come from the database, never from the browser.
+      const jobId =
+        ctx.db.normalizeId("jobs", args.jobId);
+
+      const job =
+        jobId && (await ctx.db.get(jobId));
+
+      // The application itself happens on the source site; this records it in the tracker.
+      if (
+        !job ||
+        (job.expiresAt && job.expiresAt < Date.now())
+      ) {
+        throw new Error(
+          "This job is no longer accepting applications"
+        );
+      }
+
+      const jobView =
+        toJobView(
+          job,
+          await getProfileSkills(ctx, user._id)
+        );
 
       const existing =
         await ctx.db
@@ -164,25 +178,25 @@ export const submit =
             args.jobId,
 
           title:
-            args.title,
+            jobView.title,
 
           company:
-            args.company,
+            jobView.company,
 
           location:
-            args.location,
+            jobView.location,
 
           setup:
-            args.setup,
+            jobView.setup,
 
           salary:
-            args.salary,
+            jobView.salary,
 
           match:
-            args.match,
+            jobView.match,
 
           resume:
-            args.resume,
+            `Applied on ${jobView.sourceLabel}`,
 
           status:
             "Applied",
@@ -194,7 +208,7 @@ export const submit =
               id: `sent-${now}`,
 
               label:
-                "Application sent",
+                `Applied on ${jobView.sourceLabel}`,
 
               date:
                 appliedAt,

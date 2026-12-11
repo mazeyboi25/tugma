@@ -46,6 +46,11 @@ export function ApplicationsProvider({
     setConfirmationMessage,
   ] = useState("");
 
+  const [
+    submitError,
+    setSubmitError,
+  ] = useState("");
+
   const applications =
     useMemo(() => {
       if (!convexApplications) {
@@ -67,11 +72,13 @@ export function ApplicationsProvider({
 
   const startApplication =
     useCallback((job) => {
+      setSubmitError("");
       setPendingJob(job);
     }, []);
 
   const cancelApplication =
     useCallback(() => {
+      setSubmitError("");
       setPendingJob(null);
     }, []);
 
@@ -91,7 +98,7 @@ export function ApplicationsProvider({
 
   const submitApplication =
     useCallback(
-      async (resume) => {
+      async () => {
         if (!pendingJob) {
           return;
         }
@@ -117,30 +124,10 @@ export function ApplicationsProvider({
           await submitToConvex({
             jobId:
               pendingJob.id,
-
-            title:
-              pendingJob.title,
-
-            company:
-              pendingJob.company,
-
-            location:
-              pendingJob.location,
-
-            setup:
-              pendingJob.setup,
-
-            salary:
-              pendingJob.salary,
-
-            match:
-              pendingJob.match,
-
-            resume,
           });
 
           setConfirmationMessage(
-            `Application sent to ${company}`
+            `${company} added to your Applications`
           );
 
           setTimeout(() => {
@@ -148,11 +135,19 @@ export function ApplicationsProvider({
           }, 3200);
 
           setPendingJob(null);
+
+          return true;
         } catch (error) {
           console.error(
             "Failed to submit application:",
             error
           );
+
+          setSubmitError(
+            `The ${pendingJob.sourceLabel} page opened, but we couldn't add this job to your Applications. It may have closed.`
+          );
+
+          return false;
         }
       },
       [
@@ -192,6 +187,8 @@ export function ApplicationsProvider({
 
         confirmationMessage,
 
+        submitError,
+
         startApplication,
 
         cancelApplication,
@@ -212,6 +209,8 @@ export function ApplicationsProvider({
         pendingJob,
 
         confirmationMessage,
+
+        submitError,
 
         startApplication,
 

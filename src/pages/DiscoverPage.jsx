@@ -15,11 +15,14 @@ import {
   useSavedJobs,
 } from "../context/SavedJobsContext";
 
-import { jobs } from "../data/jobs";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 import "./DiscoverPage.css";
 
 function DiscoverPage() {
+  const liveJobs =
+    useQuery(api.jobs.listOpen);
   const [selectedJob, setSelectedJob] =
     useState(null);
 
@@ -29,8 +32,9 @@ function DiscoverPage() {
   const [setupFilter, setSetupFilter] =
     useState("All");
 
-  const [minimumSalary, setMinimumSalary] =
-    useState(0);
+  // Salaries come in different currencies and periods, so filter on whether one is listed.
+  const [salaryListedOnly, setSalaryListedOnly] =
+    useState(false);
 
   const [locationFilter, setLocationFilter] =
     useState("All");
@@ -39,6 +43,11 @@ function DiscoverPage() {
     toggleSavedJob,
     isSaved,
   } = useSavedJobs();
+
+  const jobs = useMemo(
+    () => liveJobs ?? [],
+    [liveJobs]
+  );
 
   const locations = [
     "All",
@@ -57,6 +66,7 @@ function DiscoverPage() {
         job.company,
         job.location,
         job.setup,
+        ...job.tags,
         ...job.skills,
       ]
         .join(" ")
@@ -77,7 +87,8 @@ function DiscoverPage() {
         job.location === locationFilter;
 
       const matchesSalary =
-        job.salaryMax >= minimumSalary;
+        !salaryListedOnly ||
+        job.hasSalary;
 
       return (
         matchesSearch &&
@@ -87,10 +98,11 @@ function DiscoverPage() {
       );
     });
   }, [
+    jobs,
     query,
     setupFilter,
     locationFilter,
-    minimumSalary,
+    salaryListedOnly,
   ]);
 
   return (
@@ -206,35 +218,23 @@ function DiscoverPage() {
 
         <label>
           <span>
-            Minimum salary
+            Salary
           </span>
 
           <select
-            value={minimumSalary}
+            value={salaryListedOnly ? "listed" : "any"}
             onChange={(event) =>
-              setMinimumSalary(
-                Number(event.target.value)
+              setSalaryListedOnly(
+                event.target.value === "listed"
               )
             }
           >
-            <option value={0}>
-              Any salary
+            <option value="any">
+              Any
             </option>
 
-            <option value={25000}>
-              ₱25K+
-            </option>
-
-            <option value={30000}>
-              ₱30K+
-            </option>
-
-            <option value={35000}>
-              ₱35K+
-            </option>
-
-            <option value={40000}>
-              ₱40K+
+            <option value="listed">
+              Salary listed
             </option>
           </select>
         </label>
@@ -266,15 +266,36 @@ function DiscoverPage() {
         </div>
       ) : (
         <div className="discover-page__empty">
-          <strong>
-            No close matches found.
-          </strong>
+          {liveJobs === undefined ? (
+            <strong>
+              Loading listings…
+            </strong>
+          ) : jobs.length === 0 ? (
+            <>
+              <strong>
+                No listings yet.
+              </strong>
 
-          <span>
-            Try a broader job title,
-            another location, lower salary,
-            or different work setup.
-          </span>
+              <span>
+                Tugma refreshes real remote
+                jobs open to the Philippines
+                every few hours. Check back
+                soon.
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>
+                No close matches found.
+              </strong>
+
+              <span>
+                Try a broader job title,
+                another location, lower salary,
+                or different work setup.
+              </span>
+            </>
+          )}
         </div>
       )}
 

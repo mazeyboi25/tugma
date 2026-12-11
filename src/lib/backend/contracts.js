@@ -4,7 +4,7 @@ export const backendContracts = {
     update: "profile:updateCurrent",
   },
   jobs: {
-    list: "jobs:listForCandidate",
+    list: "jobs:listOpen",
     save: "jobs:toggleSaved",
   },
   applications: {

@@ -11,12 +11,15 @@ import JobCard from "../components/jobs/JobCard";
 import JobDetailDrawer from "../components/jobs/JobDetailDrawer";
 
 import { useSavedJobs } from "../context/SavedJobsContext";
-import { jobs } from "../data/jobs";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 import "./ForYouPage.css";
 
 function ForYouPage() {
   const [selectedJob, setSelectedJob] = useState(null);
+  const liveJobs = useQuery(api.jobs.listOpen);
+  const jobs = liveJobs ?? [];
 
   const {
     toggleSavedJob,
@@ -84,6 +87,14 @@ function ForYouPage() {
             />
           </button>
         </div>
+
+        {liveJobs?.length === 0 && (
+          <p className="for-you__empty">
+            No listings right now. Tugma refreshes
+            real remote jobs open to the Philippines
+            every few hours.
+          </p>
+        )}
 
         <div className="for-you__job-grid">
           {jobs.slice(0, 3).map((job, index) => (
