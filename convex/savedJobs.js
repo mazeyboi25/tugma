@@ -7,6 +7,8 @@ import {
   v,
 } from "convex/values";
 
+import { LIMITS } from "./lib/limits.js";
+
 async function getCurrentUser(ctx) {
   const identity =
     await ctx.auth.getUserIdentity();
@@ -121,6 +123,22 @@ export const toggle =
         return {
           saved: false,
         };
+      }
+
+      // Only real listings can be saved, and only so many per user.
+      if (!ctx.db.normalizeId("jobs", args.jobId)) {
+        throw new Error("Unknown job");
+      }
+
+      const savedCount = (
+        await ctx.db
+          .query("savedJobs")
+          .withIndex("by_user_id", (q) => q.eq("userId", user._id))
+          .take(LIMITS.savedJobs)
+      ).length;
+
+      if (savedCount >= LIMITS.savedJobs) {
+        throw new Error(`You can save at most ${LIMITS.savedJobs} jobs`);
       }
 
       await ctx.db.insert(

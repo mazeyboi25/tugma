@@ -16,6 +16,7 @@ import type * as jobSync from "../jobSync.js";
 import type * as jobs from "../jobs.js";
 import type * as lib_jobSources from "../lib/jobSources.js";
 import type * as lib_jobView from "../lib/jobView.js";
+import type * as lib_limits from "../lib/limits.js";
 import type * as lib_skills from "../lib/skills.js";
 import type * as profiles from "../profiles.js";
 import type * as resumeStorage from "../resumeStorage.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   jobs: typeof jobs;
   "lib/jobSources": typeof lib_jobSources;
   "lib/jobView": typeof lib_jobView;
+  "lib/limits": typeof lib_limits;
   "lib/skills": typeof lib_skills;
   profiles: typeof profiles;
   resumeStorage: typeof resumeStorage;

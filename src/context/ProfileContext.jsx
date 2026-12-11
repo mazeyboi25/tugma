@@ -436,6 +436,9 @@ export function ProfileProvider({
             mimeType:
               file.type ||
               "application/pdf",
+
+            sizeBytes:
+              file.size,
           });
 
         const uploadResponse =

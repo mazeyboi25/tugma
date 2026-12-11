@@ -7,6 +7,8 @@ import {
   v,
 } from "convex/values";
 
+import { LIMITS, checkList, checkRowCap, checkText, checkUrl } from "./lib/limits.js";
+
 async function getCurrentUser(ctx) {
   const identity =
     await ctx.auth.getUserIdentity();
@@ -123,6 +125,24 @@ export const current =
     },
   });
 
+function checkProject(project) {
+  checkText("Project name", project.name, LIMITS.short);
+  checkUrl("Project link", project.url);
+  checkText("Project summary", project.summary, LIMITS.long);
+  checkList("project skills", project.skills);
+}
+
+function checkCertificate(certificate) {
+  checkText("Certificate name", certificate.name, LIMITS.short);
+  checkText("Issuer", certificate.issuer, LIMITS.short);
+  checkText("Year", certificate.year, LIMITS.short);
+}
+
+function checkLink(link) {
+  checkText("Link label", link.label, LIMITS.short);
+  checkUrl("Link", link.url);
+}
+
 export const addProject =
   mutation({
     args: {
@@ -140,6 +160,9 @@ export const addProject =
     ) => {
       const user =
         await getCurrentUser(ctx);
+
+      checkProject(args);
+      await checkRowCap(ctx, "projects", user._id);
 
       const now =
         Date.now();
@@ -177,6 +200,9 @@ export const addCertificate =
       const user =
         await getCurrentUser(ctx);
 
+      checkCertificate(args);
+      await checkRowCap(ctx, "certificates", user._id);
+
       const now =
         Date.now();
 
@@ -211,6 +237,9 @@ export const addLink =
     ) => {
       const user =
         await getCurrentUser(ctx);
+
+      checkLink(args);
+      await checkRowCap(ctx, "evidenceLinks", user._id);
 
       const now =
         Date.now();
@@ -269,6 +298,17 @@ export const addLink =
     ) => {
       const user =
         await getCurrentUser(ctx);
+
+      for (const [list, check] of [
+        [args.projects, checkProject],
+        [args.certificates, checkCertificate],
+        [args.links, checkLink],
+      ]) {
+        if (list.length > LIMITS.rowsPerUser) {
+          throw new Error(`You can save at most ${LIMITS.rowsPerUser} of these`);
+        }
+        list.forEach(check);
+      }
 
       const existingProjects =
         await ctx.db

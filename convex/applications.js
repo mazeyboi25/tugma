@@ -153,6 +153,11 @@ export const submit =
         return activeApplication._id;
       }
 
+      // Withdraw/re-apply cycles each add a row; cap them per job.
+      if (existing.length >= 5) {
+        throw new Error("You've withdrawn from this job too many times to apply again");
+      }
+
       const now =
         Date.now();
 

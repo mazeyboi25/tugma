@@ -9,6 +9,12 @@ import {
 } from "convex/values";
 
 import {
+  internal,
+} from "./_generated/api";
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+
+import {
   DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
@@ -67,6 +73,9 @@ export const createUploadUrl =
 
       mimeType:
         v.string(),
+
+      sizeBytes:
+        v.number(),
     },
 
     handler: async (
@@ -92,16 +101,32 @@ export const createUploadUrl =
         );
       }
 
+      if (
+        !(args.sizeBytes > 0 &&
+          args.sizeBytes <= MAX_RESUME_BYTES)
+      ) {
+        throw new Error(
+          "Resume must be a PDF under 5 MB"
+        );
+      }
+
+      await ctx.runMutation(
+        internal.resumes.claimUploadSlot,
+        { clerkId: identity.subject }
+      );
+
       const {
         client,
         bucket,
       } = getS3();
 
       const safeFileName =
-        args.fileName.replace(
-          /[^a-zA-Z0-9._-]/g,
-          "_"
-        );
+        args.fileName
+          .replace(
+            /[^a-zA-Z0-9._-]/g,
+            "_"
+          )
+          .slice(-100);
 
       const storageKey =
         `resumes/${identity.subject}/${Date.now()}-${safeFileName}`;
@@ -115,6 +140,10 @@ export const createUploadUrl =
 
           ContentType:
             "application/pdf",
+
+          // Signed, so S3 rejects a body of any other size.
+          ContentLength:
+            args.sizeBytes,
         });
 
       const uploadUrl =
@@ -175,6 +204,14 @@ export const createDownloadUrl =
         new GetObjectCommand({
           Bucket: bucket,
           Key: args.storageKey,
+
+          // Content-Type isn't signed on upload, so force PDF on the way out:
+          // an uploaded HTML file can't render as a page on the bucket's domain.
+          ResponseContentType:
+            "application/pdf",
+
+          ResponseContentDisposition:
+            'inline; filename="resume.pdf"',
         });
 
       const downloadUrl =

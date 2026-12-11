@@ -7,6 +7,8 @@ import {
   v,
 } from "convex/values";
 
+import { LIMITS, checkList, checkText } from "./lib/limits.js";
+
 async function getCurrentUser(ctx) {
   const identity =
     await ctx.auth.getUserIdentity();
@@ -168,6 +170,16 @@ export const saveCurrentProfile =
     ) => {
       const user =
         await getCurrentUser(ctx);
+
+      for (const field of [
+        "headline", "location", "workSetup", "preferredLocation",
+        "educationDegree", "educationSchool", "educationEndYear",
+      ]) {
+        checkText(field, args[field], LIMITS.short);
+      }
+      checkText("about", args.about, LIMITS.long);
+      checkList("skills", args.skills);
+      checkList("target roles", args.targetRoles);
 
       const profile =
         await ctx.db
