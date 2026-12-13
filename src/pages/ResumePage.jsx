@@ -24,10 +24,19 @@ function ResumePage() {
           </div>
           <div>
             <span>Current resume</span>
-            <h2>{profile.resume.fileName}</h2>
-            <p>
-              {profile.resume.size} · Uploaded {profile.resume.uploadedAt}
-            </p>
+            {profile.resume ? (
+              <>
+                <h2>{profile.resume.fileName}</h2>
+                <p>
+                  {profile.resume.size} · Uploaded {profile.resume.uploadedAt}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>No resume uploaded yet</h2>
+                <p>Upload a PDF under 5 MB.</p>
+              </>
+            )}
           </div>
           <ResumeUploader />
         </section>

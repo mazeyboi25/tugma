@@ -10,7 +10,7 @@ function ResumeScore() {
     { label: "Professional summary", complete: profile.about.length >= 40 },
     { label: "Five or more skills", complete: profile.skills.length >= 5 },
     { label: "Education", complete: Boolean(profile.education.degree) },
-    { label: "Resume file", complete: Boolean(profile.resume.fileName) },
+    { label: "Resume file", complete: Boolean(profile.resume) },
   ];
   const score = Math.round((checks.filter((item)=>item.complete).length / checks.length) * 100);
   return (

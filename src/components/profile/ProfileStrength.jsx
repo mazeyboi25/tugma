@@ -10,7 +10,7 @@ function ProfileStrength() {
     { label: "Professional summary", complete: profile.about.length >= 40 },
     { label: "Skills", complete: profile.skills.length >= 5 },
     { label: "Career preferences", complete: profile.preferences.roles.length > 0 },
-    { label: "Resume", complete: Boolean(profile.resume.fileName) },
+    { label: "Resume", complete: Boolean(profile.resume) },
   ];
   const completed = checks.filter((item) => item.complete).length;
   const score = Math.round((completed / checks.length) * 100);

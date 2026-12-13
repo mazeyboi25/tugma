@@ -18,66 +18,12 @@ import {
 const ProfileContext =
   createContext(null);
 
-export const initialProfile = {
-  name: "",
-
-  headline:
-    "Computer Science Student · Front-End Developer",
-
-  location:
-    "Cagayan de Oro City, Philippines",
-
-  email: "",
-
-  about:
-    "Computer Science student focused on building clean, useful and accessible web applications.",
-
-  education: {
-    degree:
-      "Bachelor of Science in Computer Science",
-
-    school:
-      "Current university",
-
-    startYear: 2023,
-
-    endYear:
-      "Present",
-  },
-
-  skills: [
-    "JavaScript",
-    "HTML/CSS",
-    "Java",
-    "C++",
-    "MySQL",
-  ],
-
-  preferences: {
-    roles: [
-      "Front-End Developer",
-      "Junior Web Developer",
-      "Software Developer",
-    ],
-
-    workSetup:
-      "Hybrid or Remote",
-
-    minimumSalary:
-      30000,
-
-    preferredLocation:
-      "Philippines",
-  },
-
-  resume: {
-    fileName:
-      "No resume uploaded",
-
-    uploadedAt: "",
-
-    size: "",
-  },
+// Defaults for the preference controls in Settings. They are shown as the current choice
+// but never saved until the user changes one.
+const DEFAULT_PREFERENCES = {
+  workSetup: "Hybrid or Remote",
+  minimumSalary: 30000,
+  preferredLocation: "Philippines",
 };
 
 export function ProfileProvider({
@@ -117,301 +63,114 @@ export function ProfileProvider({
   useAction(
     api.resumeStorage.deleteResume
   );
-  const saveCurrentProfile =
+  const updateCurrentProfile =
     useMutation(
-      api.profiles.saveCurrentProfile
+      api.profiles.updateCurrentProfile
     );
 
+  const addSkillMutation =
+    useMutation(
+      api.profiles.addSkill
+    );
+
+  const removeSkillMutation =
+    useMutation(
+      api.profiles.removeSkill
+    );
+
+  // Only what the user actually saved: empty fields stay empty (pages show prompts),
+  // so placeholder text can't be saved back or counted as complete.
   const profile =
     useMemo(() => ({
-      name:
-        convexUser?.name ??
-        initialProfile.name,
-
-      email:
-        convexUser?.email ??
-        initialProfile.email,
-
-      headline:
-        convexProfile?.headline ??
-        initialProfile.headline,
-
-      location:
-        convexProfile?.location ??
-        initialProfile.location,
-
-      about:
-        convexProfile?.about ??
-        initialProfile.about,
+      name: convexUser?.name ?? "",
+      email: convexUser?.email ?? "",
+      headline: convexProfile?.headline ?? "",
+      location: convexProfile?.location ?? "",
+      about: convexProfile?.about ?? "",
 
       education: {
-        degree:
-          convexProfile
-            ?.educationDegree ??
-          initialProfile
-            .education
-            .degree,
-
-        school:
-          convexProfile
-            ?.educationSchool ??
-          initialProfile
-            .education
-            .school,
-
-        startYear:
-          convexProfile
-            ?.educationStartYear ??
-          initialProfile
-            .education
-            .startYear,
-
-        endYear:
-          convexProfile
-            ?.educationEndYear ??
-          initialProfile
-            .education
-            .endYear,
+        degree: convexProfile?.educationDegree ?? "",
+        school: convexProfile?.educationSchool ?? "",
+        startYear: convexProfile?.educationStartYear ?? null,
+        endYear: convexProfile?.educationEndYear ?? "",
       },
 
-      // No placeholder skills: match scores are computed from what the user actually saved.
-      skills:
-        convexProfile
-          ?.skills ?? [],
+      skills: convexProfile?.skills ?? [],
 
       preferences: {
-        roles:
-          convexProfile
-            ?.targetRoles
-            ?.length
-            ? convexProfile
-                .targetRoles
-            : initialProfile
-                .preferences
-                .roles,
-
-        workSetup:
-          convexProfile
-            ?.workSetup ??
-          initialProfile
-            .preferences
-            .workSetup,
-
-        minimumSalary:
-          convexProfile
-            ?.minimumSalary ??
-          initialProfile
-            .preferences
-            .minimumSalary,
-
-        preferredLocation:
-          convexProfile
-            ?.preferredLocation ??
-          initialProfile
-            .preferences
-            .preferredLocation,
+        roles: convexProfile?.targetRoles ?? [],
+        workSetup: convexProfile?.workSetup ?? DEFAULT_PREFERENCES.workSetup,
+        minimumSalary: convexProfile?.minimumSalary ?? DEFAULT_PREFERENCES.minimumSalary,
+        preferredLocation: convexProfile?.preferredLocation ?? DEFAULT_PREFERENCES.preferredLocation,
       },
 
-      resume:
-        convexResume
-          ? {
-              fileName:
-                convexResume.fileName,
-
-              uploadedAt:
-                new Intl.DateTimeFormat(
-                  "en-PH",
-                  {
-                    month:
-                      "long",
-
-                    day:
-                      "numeric",
-
-                    year:
-                      "numeric",
-                  }
-                ).format(
-                  new Date(
-                    convexResume.updatedAt
-                  )
-                ),
-
-              size:
-                `${Math.ceil(
-                  convexResume.sizeBytes /
-                    1024
-                )} KB`,
-            }
-          : initialProfile.resume,
+      resume: convexResume
+        ? {
+            fileName: convexResume.fileName,
+            uploadedAt: new Intl.DateTimeFormat("en-PH", {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            }).format(new Date(convexResume.updatedAt)),
+            size: `${Math.ceil(convexResume.sizeBytes / 1024)} KB`,
+          }
+        : null,
     }), [
       convexProfile,
       convexUser,
       convexResume,
     ]);
 
-  const saveProfile =
+  // Each edit sends only the fields it changes; the server applies it atomically.
+  const runProfileMutation =
     useCallback(
-      async (
-        nextProfile
-      ) => {
+      async (mutate, args) => {
         try {
-          await saveCurrentProfile({
-            headline:
-              nextProfile.headline,
-
-            location:
-              nextProfile.location,
-
-            about:
-              nextProfile.about,
-
-            skills:
-              nextProfile.skills,
-
-            targetRoles:
-              nextProfile
-                .preferences
-                .roles,
-
-            workSetup:
-              nextProfile
-                .preferences
-                .workSetup,
-
-            minimumSalary:
-              Number(
-                nextProfile
-                  .preferences
-                  .minimumSalary
-              ),
-
-            preferredLocation:
-              nextProfile
-                .preferences
-                .preferredLocation,
-
-            educationDegree:
-              nextProfile
-                .education
-                .degree,
-
-            educationSchool:
-              nextProfile
-                .education
-                .school,
-
-            educationStartYear:
-              Number(
-                nextProfile
-                  .education
-                  .startYear
-              ),
-
-            educationEndYear:
-              String(
-                nextProfile
-                  .education
-                  .endYear
-              ),
-          });
+          await mutate(args);
         } catch (error) {
-          console.error(
-            "Failed to save profile:",
-            error
-          );
+          console.error("Failed to save profile:", error);
         }
       },
-      [
-        saveCurrentProfile,
-      ]
+      []
     );
 
   const addSkill =
     useCallback(
       (skill) => {
-        const cleaned =
-          skill.trim();
-
-        if (!cleaned) {
-          return;
-        }
-
-        const exists =
-          profile.skills.some(
-            (item) =>
-              item.toLowerCase() ===
-              cleaned.toLowerCase()
-          );
-
-        if (exists) {
-          return;
-        }
-
-        void saveProfile({
-          ...profile,
-
-          skills: [
-            ...profile.skills,
-            cleaned,
-          ],
-        });
+        const cleaned = skill.trim();
+        if (!cleaned) return;
+        void runProfileMutation(addSkillMutation, { skill: cleaned });
       },
-      [
-        profile,
-        saveProfile,
-      ]
+      [runProfileMutation, addSkillMutation]
     );
 
   const removeSkill =
     useCallback(
       (skill) => {
-        void saveProfile({
-          ...profile,
-
-          skills:
-            profile.skills.filter(
-              (item) =>
-                item !== skill
-            ),
-        });
+        void runProfileMutation(removeSkillMutation, { skill });
       },
-      [
-        profile,
-        saveProfile,
-      ]
+      [runProfileMutation, removeSkillMutation]
     );
 
   const updateAbout =
     useCallback(
       (about) => {
-        void saveProfile({
-          ...profile,
-          about,
-        });
+        void runProfileMutation(updateCurrentProfile, { about });
       },
-      [
-        profile,
-        saveProfile,
-      ]
+      [runProfileMutation, updateCurrentProfile]
     );
 
   const updatePreferences =
     useCallback(
       (next) => {
-        void saveProfile({
-          ...profile,
-
-          preferences: {
-            ...profile.preferences,
-            ...next,
-          },
-        });
+        const args = {};
+        if (next.roles !== undefined) args.targetRoles = next.roles;
+        if (next.workSetup !== undefined) args.workSetup = next.workSetup;
+        if (next.minimumSalary !== undefined) args.minimumSalary = Number(next.minimumSalary);
+        if (next.preferredLocation !== undefined) args.preferredLocation = next.preferredLocation;
+        void runProfileMutation(updateCurrentProfile, args);
       },
-      [
-        profile,
-        saveProfile,
-      ]
+      [runProfileMutation, updateCurrentProfile]
     );
 
   const replaceResume =
