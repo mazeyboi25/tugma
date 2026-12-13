@@ -18,7 +18,7 @@
 }
 
 .match-ring__track,
-.match_ring__progress {
+.match-ring__progress {
     fill: none;
     stroke-width: 4;
 }
@@ -35,7 +35,7 @@
 .match-ring__value {
     position: relative;
 
-    display: fle;
+    display: flex;
     align-items: baseline;
 }
 
@@ -43,7 +43,7 @@
     color: var(--color-primary-dark);
 
     font-family:"Manrope", sans-serif;
-    font-size: 13px;
+    font-size: var(--text-base);
     font-weight: 700;
 }
 
@@ -51,6 +51,6 @@
     margin-left: 1px;
 
     color: var(--color-primary);
-    font-size: 8px;
+    font-size: var(--text-2xs);
     font-weight: 700;
 }

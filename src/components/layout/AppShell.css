@@ -9,7 +9,7 @@
 }
 
 .app-shell__content {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - 64px);
 
   padding: 32px 42px 70px;
 }
@@ -22,4 +22,8 @@
   .app-shell__content {
     padding-inline: 28px;
   }
+}
+@media (max-width: 760px) {
+  .app-shell__main { margin-left: 0; }
+  .app-shell__content { padding: 24px 16px 56px; }
 }

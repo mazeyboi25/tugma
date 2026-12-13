@@ -109,10 +109,6 @@ function DiscoverPage() {
     <div className="discover-page">
       <header className="discover-page__header">
         <div>
-          <span>
-            Skills-first discovery
-          </span>
-
           <h1>
             Find something that fits.
           </h1>

@@ -18,10 +18,6 @@ function PlaceholderPage({ title }) {
         duration: 0.3,
       }}
     >
-      <span className="placeholder-page__eyebrow">
-        Tugma workspace
-      </span>
-
       <h1>{title}</h1>
 
       <p>

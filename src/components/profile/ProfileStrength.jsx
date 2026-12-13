@@ -17,7 +17,7 @@ function ProfileStrength() {
 
   return (
     <section className="profile-strength">
-      <div className="profile-strength__top"><div><span>Profile strength</span><h2>{score}% complete</h2></div><strong>{score}%</strong></div>
+      <div className="profile-strength__top"><div><h2>Profile strength</h2></div><strong>{score}%</strong></div>
       <div className="profile-strength__track"><motion.div initial={{ width: 0 }} animate={{ width: `${score}%` }} transition={{ duration: .7 }} /></div>
       <div className="profile-strength__checks">
         {checks.map((item)=><div key={item.label} className={item.complete ? "profile-strength__check profile-strength__check--done" : "profile-strength__check"}><CheckCircle2 size={14} strokeWidth={1.7}/>{item.label}</div>)}

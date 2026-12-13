@@ -74,7 +74,7 @@
   color:
     var(--color-primary);
 
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 800;
 
   letter-spacing:
@@ -100,7 +100,7 @@
   color:
     var(--color-text-muted);
 
-  font-size: 11px;
+  font-size: var(--text-sm);
 }
 
 .application-modal__top
@@ -132,7 +132,7 @@
   color:
     var(--color-text);
 
-  font-size: 12px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
@@ -142,7 +142,7 @@
   color:
     var(--color-text-muted);
 
-  font-size: 10.5px;
+  font-size: var(--text-sm);
 }
 
 .application-modal__resumes {
@@ -222,7 +222,7 @@ strong {
   color:
     var(--color-text);
 
-  font-size: 11.5px;
+  font-size: var(--text-sm);
 }
 
 .application-resume
@@ -235,7 +235,7 @@ span {
   color:
     var(--color-text-muted);
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 
 .application-resume__radio {
@@ -294,7 +294,7 @@ span {
   color:
     var(--color-text-muted);
 
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
 
   text-transform:
     uppercase;
@@ -305,7 +305,7 @@ strong {
   color:
     var(--color-text);
 
-  font-size: 10.5px;
+  font-size: var(--text-sm);
 }
 
 .application-modal__footer {
@@ -327,7 +327,7 @@ button {
 
   cursor: pointer;
 
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -357,7 +357,7 @@ button {
   color:
     var(--color-text-muted);
 
-  font-size: 9px;
+  font-size: var(--text-2xs);
   text-align: center;
 }
 
@@ -414,7 +414,7 @@ p {
   color:
     var(--color-text-muted);
 
-  font-size: 10.5px;
+  font-size: var(--text-sm);
 }
 
 .application-modal__already
@@ -442,7 +442,7 @@ button {
 
   border-radius: 10px;
 
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 /* The continue action is a link to the source site, styled like the footer buttons. */
@@ -456,7 +456,7 @@ a.application-modal__submit {
 
   border-radius: 13px;
 
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 

@@ -19,7 +19,7 @@ function AppShell({ children }) {
 
         <main className="app-shell__content">
           {typeof children === "function"
-            ? children(activeItem)
+            ? children(activeItem, setActiveItem)
             : children}
         </main>
       </div>

@@ -38,6 +38,11 @@
     --radius-lg: 22px;
     --radius-xl: 28px;
 
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+
     --sidebar-width: 248px;
 }
 
@@ -48,6 +53,11 @@ h1, h2, h3, h4, h5, h6, p {
 h1, h2, h3, h4, h5, h6 {
     font-family: "Manrope", sans-serif;
     letter-spacing: -0.025em;
+}
+
+html {
+    scrollbar-color: var(--color-border-strong) transparent;
+    caret-color: var(--color-primary);
 }
 
 ::selection {

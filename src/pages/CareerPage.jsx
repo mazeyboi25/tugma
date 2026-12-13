@@ -14,7 +14,6 @@ function CareerPage() {
   return (
     <div className="career-page">
       <header className="career-page__header">
-        <span>Career readiness</span>
         <h1>Career readiness</h1>
         <p>Compare your current skills with each target role and see the gaps that affect your matches.</p>
       </header>
@@ -22,15 +21,14 @@ function CareerPage() {
       <section className="career-hero">
         <div className="career-hero__icon"><Route size={22} strokeWidth={1.7}/></div>
         <div className="career-hero__copy">
-          <span>Strongest direction</span>
-          <h2>{strongest.title}</h2>
+          <h2>Best fit: {strongest.title}</h2>
           <p>{strongest.description}</p>
         </div>
         <div className="career-hero__score"><strong>{strongest.score}%</strong><span>ready</span></div>
       </section>
 
       <section className="career-tracks">
-        <div className="career-section-heading"><div><span>Role lanes</span><h2>How your skills line up</h2></div><Sparkles size={17} strokeWidth={1.7}/></div>
+        <div className="career-section-heading"><div><h2>How your skills line up</h2></div><Sparkles size={17} strokeWidth={1.7}/></div>
         <CareerFocusTabs tracks={tracks} />
       </section>
       <OpportunityImpact />

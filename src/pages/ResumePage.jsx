@@ -1,5 +1,6 @@
 import { FileText, ShieldCheck, Sparkles } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
+import { getCareerReadiness } from "../utils/careerReadiness";
 import ResumeUploader from "../components/resume/ResumeUploader";
 import ResumeScore from "../components/resume/ResumeScore";
 import ExtractedSkills from "../components/resume/ExtractedSkills";
@@ -10,7 +11,6 @@ function ResumePage() {
   return (
     <div className="resume-page">
       <header className="resume-page__header">
-        <span>Resume Studio</span>
         <h1>Resume overview</h1>
         <p>
           Review your current resume, detected skills and the information Tugma
@@ -43,10 +43,10 @@ function ResumePage() {
         <ResumeScore />
         <section className="resume-insight-card">
           <Sparkles size={20} strokeWidth={1.7} />
-          <span>Current match signal</span>
           <h2>
-            Your profile currently matches front-end and general web roles most
-            closely.
+            {profile.skills.length
+              ? `Your skills match ${getCareerReadiness(profile)[0].title} roles most closely.`
+              : "Add skills to your profile to see which roles you match."}
           </h2>
           <p>
             This signal is based on the skills currently saved in your Tugma
@@ -55,7 +55,6 @@ function ResumePage() {
         </section>
         <section className="resume-insight-card">
           <ShieldCheck size={20} strokeWidth={1.7} />
-          <span>Privacy</span>
           <h2>Application privacy</h2>
           <p>
             Your resume is only attached to an application when you choose to

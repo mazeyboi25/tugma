@@ -48,8 +48,6 @@ function SavedPage() {
   return (
     <div className="saved-page">
       <header className="saved-page__header">
-        <span>Bookmarks</span>
-
         <h1>Saved jobs</h1>
 
         <p>

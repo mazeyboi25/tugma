@@ -10,6 +10,8 @@ import {
   Waypoints,
 } from "lucide-react";
 
+import { useUser } from "@clerk/react";
+
 import TugmaLogo from "../brand/TugmaLogo";
 import "./Sidebar.css";
 
@@ -25,6 +27,9 @@ const navigation = [
 ];
 
 function Sidebar({ activeItem = "For you", onChange }) {
+  const { user } = useUser();
+  const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Your account";
+
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
@@ -63,10 +68,9 @@ function Sidebar({ activeItem = "For you", onChange }) {
             <UserRound size={17} strokeWidth={1.8} />
           </div>
           <div className="sidebar-profile__identity">
-            <strong>Kyle Ochavillo</strong>
+            <strong>{name}</strong>
             <span>Job seeker</span>
           </div>
-          <span className="sidebar-profile__status" />
         </div>
       </div>
     </aside>

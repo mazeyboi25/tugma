@@ -1,91 +1,48 @@
-import {
-  SignInButton,
-  SignUpButton,
-  UserButton,
-} from "@clerk/react";
+import { SignInButton, SignUpButton } from "@clerk/react";
+import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
 
-import {
-  Authenticated,
-  AuthLoading,
-  Unauthenticated,
-} from "convex/react";
-
+import TugmaLogo from "../brand/TugmaLogo";
 import UserSync from "./UserSync";
+import "./AuthGate.css";
 
-function AuthGate({
-  children,
-}) {
+function AuthGate({ children }) {
   return (
     <>
       <AuthLoading>
-        <div>
-          Loading Tugma...
+        <div className="auth-screen" aria-busy="true">
+          <TugmaLogo />
         </div>
       </AuthLoading>
 
       <Unauthenticated>
-        <div
-          style={{
-            minHeight: "100vh",
-            display: "grid",
-            placeItems: "center",
-            background: "#F5F6F2",
-          }}
-        >
-          <div
-            style={{
-              width: "min(420px, calc(100vw - 40px))",
-              padding: "32px",
-              background: "#FCFCF9",
-              border: "1px solid #DDE4DF",
-              borderRadius: "18px",
-            }}
-          >
-            <h1>
-              Welcome to Tugma
-            </h1>
-
+        <main className="auth-screen">
+          <div className="auth-card">
+            <TugmaLogo />
+            <h1>Find work that fits your skills</h1>
             <p>
-              Sign in or create an account
-              to continue.
+              Real remote jobs open to the Philippines, matched against the
+              skills on your profile.
             </p>
 
-            <div
-              style={{
-                marginTop: "20px",
-                display: "flex",
-                gap: "8px",
-              }}
-            >
-              <SignInButton mode="modal">
-                <button type="button">
-                  Sign in
-                </button>
-              </SignInButton>
-
+            <div className="auth-card__actions">
               <SignUpButton mode="modal">
-                <button type="button">
+                <button className="auth-button auth-button--primary" type="button">
                   Create account
                 </button>
               </SignUpButton>
+
+              <SignInButton mode="modal">
+                <button className="auth-button" type="button">
+                  Sign in
+                </button>
+              </SignInButton>
             </div>
           </div>
-        </div>
+        </main>
       </Unauthenticated>
 
       <Authenticated>
         <UserSync />
-        <div
-          style={{
-            position: "fixed",
-            top: "16px",
-            right: "18px",
-            zIndex: 500,
-          }}
-        >
-          <UserButton />
-        </div>
-
         {children}
       </Authenticated>
     </>
