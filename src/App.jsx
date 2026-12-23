@@ -17,8 +17,8 @@ import SettingsPage from "./pages/SettingsPage";
 
 import AuthGate from "./components/auth/AuthGate";
 
-function renderPage(activePage) {
-  if (activePage === "For you") return <ForYouPage />;
+function renderPage(activePage, navigate) {
+  if (activePage === "For you") return <ForYouPage onNavigate={navigate} />;
   if (activePage === "Saved") return <SavedPage />;
   if (activePage === "Discover") return <DiscoverPage />;
   if (activePage === "Applications") return <ApplicationsPage />;
@@ -36,9 +36,9 @@ function App() {
   return (
     <AuthGate>
       <AppShell>
-        {(activePage) => (
+        {(activePage, navigate) => (
           <PageTransition pageKey={activePage}>
-            {renderPage(activePage)}
+            {renderPage(activePage, navigate)}
           </PageTransition>
         )}
       </AppShell>

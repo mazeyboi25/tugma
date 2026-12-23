@@ -86,10 +86,6 @@ function ApplicationModal() {
           >
             <div className="application-modal__top">
               <div>
-                <span>
-                  Application
-                </span>
-
                 <h2>
                   {pendingJob.title}
                 </h2>

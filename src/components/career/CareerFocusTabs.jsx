@@ -41,7 +41,6 @@ function CareerFocusTabs({ tracks }) {
       >
         <div className="career-focus__panel-head">
           <div>
-            <span>Selected role</span>
             <h3>{activeTrack.title}</h3>
           </div>
           <strong>{activeTrack.score}%</strong>

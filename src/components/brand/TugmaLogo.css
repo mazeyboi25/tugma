@@ -1,4 +1,4 @@
-.tumga-logo {
+.tugma-logo {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -9,7 +9,7 @@
     width: 31px;
     height: 31px;
     border-radius: 11px;
-    background: var(--color-orimary);
+    background: var(--color-primary);
     box-shadow: var(--shadow-xs);
     overflow:hidden;
 }
@@ -18,7 +18,7 @@
     position: absolute;
     display: block;
     background: #f9fbf8;
-    border-radius: 999ppx;
+    border-radius: 999px;
 }
 
 .tugma-logo__mark span:first-child {
@@ -38,7 +38,7 @@
 }
 
 .tugma-logo__word {
-    color:var (--color-text);
+    color: var(--color-text);
     font-family: "Manrope", sans-serif;
     font-size: 21px;
     font-weight: 700;

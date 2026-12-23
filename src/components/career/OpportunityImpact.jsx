@@ -1,20 +1,34 @@
-import { ArrowRight, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
+import { useQuery } from "convex/react";
+
+import { api } from "../../../convex/_generated/api";
 import { useProfile } from "../../context/ProfileContext";
 import { getPrioritySkills } from "../../utils/careerReadiness";
 import "./OpportunityImpact.css";
 
+function countOpenRoles(jobs, skill) {
+  const wanted = skill.toLowerCase();
+  return jobs.filter((job) => job.skills?.some((s) => s.toLowerCase() === wanted)).length;
+}
+
 function OpportunityImpact() {
   const { profile } = useProfile();
-  const priorities = getPrioritySkills(profile).slice(0,3);
-  const impact = [14, 11, 8];
+  const jobs = useQuery(api.jobs.listOpen);
+  const priorities = getPrioritySkills(profile).slice(0, 3);
 
   return (
     <section className="opportunity-impact">
-      <div className="opportunity-impact__heading"><div><TrendingUp size={18} strokeWidth={1.7}/><div><span>Opportunity impact</span><h2>Small skill upgrades, wider job pool</h2></div></div></div>
+      <div className="opportunity-impact__heading"><div><TrendingUp size={18} strokeWidth={1.7}/><div><h2>Skills worth adding next</h2></div></div></div>
       <div className="opportunity-impact__list">
-        {priorities.map((item,index)=><div key={item.skill}><strong>{item.skill}</strong><span>Could improve fit across {impact[index]} nearby roles</span><ArrowRight size={14} strokeWidth={1.7}/></div>)}
+        {priorities.map((item) => (
+          <div key={item.skill}>
+            <strong>{item.skill}</strong>
+            <span>{jobs ? `Asked for in ${countOpenRoles(jobs, item.skill)} open roles` : "Checking open roles…"}</span>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
+
 export default OpportunityImpact;

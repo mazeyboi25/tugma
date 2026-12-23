@@ -1,7 +1,5 @@
-import {
-  ArrowRight,
-  Clock3,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { useUser } from "@clerk/react";
 
 import { motion } from "motion/react";
 import { useState } from "react";
@@ -16,7 +14,16 @@ import { api } from "../../convex/_generated/api";
 
 import "./ForYouPage.css";
 
-function ForYouPage() {
+function greeting(hour) {
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function ForYouPage({ onNavigate }) {
+  const { user } = useUser();
+  const now = new Date();
+  const today = now.toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" });
   const [selectedJob, setSelectedJob] = useState(null);
   const liveJobs = useQuery(api.jobs.listOpen);
   const jobs = liveJobs ?? [];
@@ -43,42 +50,28 @@ function ForYouPage() {
         }}
       >
         <div>
-          <span className="for-you__eyebrow">
-            Wednesday · September 2
-          </span>
-
           <h1>
-            Good evening, Kyle.
+            {greeting(now.getHours())}{user?.firstName ? `, ${user.firstName}` : ""}.
           </h1>
 
           <p>
-            A few roles fit your profile unusually well today.
+            {today}
+            {liveJobs ? ` · ${liveJobs.length} remote roles open to the Philippines` : ""}
           </p>
-        </div>
-
-        <div className="for-you__quiet-note">
-          <Clock3
-            size={14}
-            strokeWidth={1.8}
-          />
-
-          Last refreshed a few minutes ago
         </div>
       </motion.header>
 
-      <MatchOverview />
+      <MatchOverview onOpenCareer={() => onNavigate?.("Career")} />
 
       <section className="for-you__jobs">
         <div className="for-you__section-heading">
           <div>
-            <span>Recommended</span>
-
             <h2>
               Made for your skills
             </h2>
           </div>
 
-          <button type="button">
+          <button type="button" onClick={() => onNavigate?.("Discover")}>
             See all jobs
 
             <ArrowRight

@@ -39,8 +39,6 @@ function ApplicationsPage() {
   return (
     <div className="applications-page">
       <header className="applications-page__header">
-        <span>Job search</span>
-
         <h1>Applications</h1>
 
         <p>Keep track of where you've applied and what happens next.</p>

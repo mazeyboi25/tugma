@@ -13,16 +13,6 @@
   gap: 24px;
 }
 
-.discover-page__header span {
-  color: var(--color-primary);
-
-  font-size: 9px;
-  font-weight: 800;
-
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .discover-page__header h1 {
   margin-top: 6px;
 
@@ -36,7 +26,7 @@
 
   color: var(--color-text-soft);
 
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 .discover-page__filter-button {
@@ -56,7 +46,7 @@
 
   cursor: pointer;
 
-  font-size: 10.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -72,13 +62,13 @@
 .discover-page__results-heading strong {
   color: var(--color-text);
 
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 .discover-page__results-heading span {
   color: var(--color-text-muted);
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 
 .discover-page__grid {
@@ -93,6 +83,18 @@
   .discover-page__grid {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .discover-page__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .discover-page__grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -118,7 +120,7 @@
     box-shadow 160ms, ease;
 }
 
-.discover-serach:focus-within {
+.discover-search:focus-within {
   border-color: var(--color-border-strong);
 
   box-shadow:
@@ -135,10 +137,10 @@
   border: 0;
   outline: 0;
 
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
-.discover-serach input::placeholder {
+.discover-search input::placeholder {
   color: var(--color-text-muted);
 }
 
@@ -148,7 +150,7 @@
 
   cursor: pointer;
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
@@ -169,12 +171,12 @@
 
 .discover-page__empty strong {
   color: var(--color-text);
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 .discover-page__empty span {
   color: var(--color-text-muted);
-  font-size: 10.5px;
+  font-size: var(--text-sm);
 }
 
 .discover-filters {
@@ -188,7 +190,7 @@
 .discover-filters > span {
   color: var(--color-text-muted);
 
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 700;
 
   text-transform: uppercase;
@@ -211,7 +213,7 @@
 
   cursor: pointer;
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
   font-weight: 600;
 
   transition:
@@ -236,10 +238,10 @@
   gap: 5px;
 }
 
-.dicover-advanced label > span {
+.discover-advanced label > span {
   color: var(--color-text-muted);
 
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
   font-weight: 700;
 
   letter-spacing: 0.06em;
@@ -261,7 +263,7 @@
 
   cursor: pointer;
 
-  font-size: 10.5px;
+  font-size: var(--text-sm);
 }
 
 .discover-advanced select:focus {

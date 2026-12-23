@@ -8,7 +8,7 @@
 .applications-page__header > span {
   color: var(--color-primary);
 
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 800;
 
   letter-spacing: 0.08em;
@@ -28,7 +28,7 @@
 
   color: var(--color-text-soft);
 
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 .applications-page__summary {
@@ -85,7 +85,7 @@
   color:
     var(--color-text-muted);
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 
 .applications-page__list {
@@ -111,7 +111,7 @@
   color:
     var(--color-text-muted);
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 
 .application-row {
@@ -192,14 +192,14 @@
 }
 
 .application-row__identity strong {
-  font-size: 11.5px;
+  font-size: var(--text-sm);
 }
 
 .application-row__identity span {
   color:
     var(--color-text-muted);
 
-  font-size: 9.5px;
+  font-size: var(--text-xs);
 }
 
 .application-row__details {
@@ -213,14 +213,14 @@
   color:
     var(--color-text-soft);
 
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 
 .application-row__details small {
   color:
     var(--color-text-muted);
 
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
 }
 
 .application-status {
@@ -230,7 +230,7 @@
 
   border-radius: 999px;
 
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 700;
 }
 
@@ -269,7 +269,7 @@
 
   border-radius: 15px;
 
-  font-size: 11px;
+  font-size: var(--text-sm);
 }
 
 .application-status--withdrawn{
