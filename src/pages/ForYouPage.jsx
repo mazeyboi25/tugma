@@ -85,7 +85,7 @@ function ForYouPage({ onNavigate }) {
           <p className="for-you__empty">
             No listings right now. Tugma refreshes
             real remote jobs open to the Philippines
-            every few hours.
+            every day.
           </p>
         )}
 

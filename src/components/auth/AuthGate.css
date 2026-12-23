@@ -39,7 +39,8 @@
 .auth-button {
   min-height: 44px;
   flex: 1;
-  padding: 0 18px;
+  padding: 0 12px;
+  white-space: nowrap;
   color: var(--color-primary-dark);
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);

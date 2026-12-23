@@ -275,7 +275,7 @@ function DiscoverPage() {
               <span>
                 Tugma refreshes real remote
                 jobs open to the Philippines
-                every few hours. Check back
+                every day. Check back
                 soon.
               </span>
             </>
