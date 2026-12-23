@@ -31,6 +31,12 @@ export function ApplicationsProvider({
       api.applications.submit
     );
 
+  // Rejects on failure so the form can say so.
+  const updateApplication =
+    useMutation(
+      api.applications.update
+    );
+
   const withdrawFromConvex =
     useMutation(
       api.applications.withdraw
@@ -195,6 +201,8 @@ export function ApplicationsProvider({
 
         submitApplication,
 
+        updateApplication,
+
         withdrawApplication,
 
         hasApplied,
@@ -217,6 +225,8 @@ export function ApplicationsProvider({
         cancelApplication,
 
         submitApplication,
+
+        updateApplication,
 
         withdrawApplication,
 

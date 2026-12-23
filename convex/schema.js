@@ -205,6 +205,11 @@ export default defineSchema({
       })
     ),
 
+    notes: v.optional(v.string()),
+
+    // "YYYY-MM-DD", the day the candidate wants to chase this up.
+    followUpOn: v.optional(v.string()),
+
     createdAt: v.number(),
 
     updatedAt: v.number(),

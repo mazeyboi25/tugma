@@ -4,7 +4,6 @@ import {
   ChartNoAxesColumnIncreasing,
   FileText,
   House,
-  MessageCircle,
   Settings,
   UserRound,
   Waypoints,
@@ -12,6 +11,7 @@ import {
 
 import { useUser } from "@clerk/react";
 
+import { PAGE_PATHS } from "../../utils/pages";
 import TugmaLogo from "../brand/TugmaLogo";
 import "./Sidebar.css";
 
@@ -23,10 +23,30 @@ const navigation = [
   { label: "Career", icon: ChartNoAxesColumnIncreasing },
   { label: "Resume", icon: FileText },
   { label: "Profile", icon: UserRound },
-  { label: "Messages", icon: MessageCircle },
 ];
 
-function Sidebar({ activeItem = "For you", onChange }) {
+// A real link, so it can be opened in a new tab or copied; plain clicks stay in the app.
+function NavLink({ label, icon: Icon, active, onChange }) {
+  function handleClick(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onChange(label);
+  }
+
+  return (
+    <a
+      className={`sidebar-item ${active ? "sidebar-item--active" : ""}`}
+      href={PAGE_PATHS[label]}
+      aria-current={active ? "page" : undefined}
+      onClick={handleClick}
+    >
+      <Icon size={18} strokeWidth={1.8} />
+      <span>{label}</span>
+    </a>
+  );
+}
+
+function Sidebar({ activeItem, onChange }) {
   const { user } = useUser();
   const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Your account";
 
@@ -39,29 +59,14 @@ function Sidebar({ activeItem = "For you", onChange }) {
       <nav className="sidebar__navigation">
         <p className="sidebar__label">Workspace</p>
         <div className="sidebar__items">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = activeItem === item.label;
-            return (
-              <button
-                className={`sidebar-item ${active ? "sidebar-item--active" : ""}`}
-                key={item.label}
-                onClick={() => onChange?.(item.label)}
-                type="button"
-              >
-                <Icon size={18} strokeWidth={1.8} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {navigation.map(({ label, icon }) => (
+            <NavLink key={label} label={label} icon={icon} active={activeItem === label} onChange={onChange} />
+          ))}
         </div>
       </nav>
 
       <div className="sidebar__bottom">
-        <button className={`sidebar-item ${activeItem === "Settings" ? "sidebar-item--active" : ""}`} type="button" onClick={() => onChange?.("Settings")}>
-          <Settings size={18} strokeWidth={1.8} />
-          <span>Settings</span>
-        </button>
+        <NavLink label="Settings" icon={Settings} active={activeItem === "Settings"} onChange={onChange} />
 
         <div className="sidebar-profile">
           <div className="sidebar-profile__avatar">

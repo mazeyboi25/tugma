@@ -6,7 +6,6 @@ import "./ApplicationPipeline.css";
 
 const stages = [
   "Applied",
-  "Viewed",
   "Interview",
   "Offer",
 ];

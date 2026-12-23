@@ -5,14 +5,13 @@ import ApplicationToast from "./components/applications/ApplicationToast";
 import { useApplications } from "./context/ApplicationsContext";
 
 import ForYouPage from "./pages/ForYouPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import SavedPage from "./pages/SavedPage";
 import DiscoverPage from "./pages/DiscoverPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import ProfilePage from "./pages/ProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CareerPage from "./pages/CareerPage";
-import MessagesPage from "./pages/MessagesPage";
 import SettingsPage from "./pages/SettingsPage";
 
 import AuthGate from "./components/auth/AuthGate";
@@ -25,9 +24,8 @@ function renderPage(activePage, navigate) {
   if (activePage === "Profile") return <ProfilePage />;
   if (activePage === "Resume") return <ResumePage />;
   if (activePage === "Career") return <CareerPage />;
-  if (activePage === "Messages") return <MessagesPage />;
   if (activePage === "Settings") return <SettingsPage />;
-  return <PlaceholderPage title={activePage} />;
+  return <NotFoundPage />;
 }
 
 function App() {
