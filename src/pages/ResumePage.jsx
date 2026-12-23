@@ -3,7 +3,7 @@ import { useProfile } from "../context/ProfileContext";
 import { getCareerReadiness } from "../utils/careerReadiness";
 import ResumeUploader from "../components/resume/ResumeUploader";
 import ResumeScore from "../components/resume/ResumeScore";
-import ExtractedSkills from "../components/resume/ExtractedSkills";
+import ResumeSkills from "../components/resume/ResumeSkills";
 import "./ResumePage.css";
 
 function ResumePage() {
@@ -14,8 +14,8 @@ function ResumePage() {
       <header className="resume-page__header">
         <h1>Resume overview</h1>
         <p>
-          Review your current resume, detected skills and the information Tugma
-          uses for job matching.
+          Keep your resume here and use it to fill in the skills Tugma matches
+          you on.
         </p>
       </header>
       <div className="resume-page__layout">
@@ -62,7 +62,8 @@ function ResumePage() {
             employers, so attach it yourself when you apply.
           </p>
         </section>
-        <ExtractedSkills />
+        {/* Starts over when a different resume is uploaded. */}
+        <ResumeSkills key={profile.resume?.updatedAt} />
       </div>
     </div>
   );

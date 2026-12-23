@@ -23,12 +23,18 @@ function ResumeUploader() {
     setError,
   ] = useState("");
 
+  const [
+    uploading,
+    setUploading,
+  ] = useState(false);
+
   const {
+    profile,
     replaceResume,
     getResumeDownloadUrl,
   } = useProfile();
 
-  function handleFile(event) {
+  async function handleFile(event) {
     const file =
       event.target.files?.[0];
 
@@ -64,9 +70,16 @@ function ResumeUploader() {
 
     setError("");
 
-    void replaceResume(file);
-
     event.target.value = "";
+    setUploading(true);
+
+    try {
+      await replaceResume(file);
+    } catch {
+      setError("Your resume wasn't uploaded. Wait half a minute and try again.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function handleViewResume() {
@@ -102,6 +115,7 @@ function ResumeUploader() {
 
       <button
         type="button"
+        disabled={uploading}
         onClick={() =>
           inputRef.current?.click()
         }
@@ -111,10 +125,10 @@ function ResumeUploader() {
           strokeWidth={1.8}
         />
 
-        Replace resume
+        {uploading ? "Uploading…" : profile.resume ? "Replace resume" : "Upload resume"}
       </button>
 
-      <button
+      {profile.resume && <button
         type="button"
         onClick={
           handleViewResume
@@ -126,14 +140,14 @@ function ResumeUploader() {
         />
 
         View resume
-      </button>
+      </button>}
 
       <span>
         PDF · Maximum 5 MB
       </span>
 
       {error && (
-        <p>{error}</p>
+        <p role="alert">{error}</p>
       )}
     </div>
   );

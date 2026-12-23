@@ -107,6 +107,7 @@ export function ProfileProvider({
       resume: convexResume
         ? {
             fileName: convexResume.fileName,
+            updatedAt: convexResume.updatedAt,
             uploadedAt: new Intl.DateTimeFormat("en-PH", {
               month: "long",
               day: "numeric",
@@ -253,6 +254,7 @@ export function ProfileProvider({
           "Failed to upload resume:",
           error
         );
+        throw error; // the uploader tells the person
       }
     },
     [
