@@ -147,6 +147,10 @@ export const saveMetadata =
             storageKey:
               args.storageKey,
 
+            // Suggestions belong to the file they were written for.
+            improvement:
+              undefined,
+
             updatedAt:
               now,
           }
