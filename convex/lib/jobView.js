@@ -16,8 +16,17 @@ export async function getProfileSkills(ctx, userId) {
 const CURRENCY_SYMBOLS = { PHP: "₱", USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$", SGD: "S$" };
 const PERIOD_SUFFIX = { hour: "/hr", week: "/wk", "2 weeks": "/2 wks", month: "/mo", year: "/yr" };
 
+// Sources sometimes label monthly peso pay as yearly, or dollars as pesos. Pay below these
+// amounts can't be right, so it counts as not listed instead of showing a wrong figure.
+const LOWEST_PESO_PAY = { month: 5_000, year: 200_000 };
+
+function hasSalary(job) {
+  if (!job.salaryMin && !job.salaryMax) return false;
+  return job.salaryCurrency !== "PHP" || !(job.salaryMax < LOWEST_PESO_PAY[job.salaryPeriod]);
+}
+
 export function formatSalary(job) {
-  if (!job.salaryMin && !job.salaryMax) return "Salary not listed";
+  if (!hasSalary(job)) return "Salary not listed";
 
   const symbol = CURRENCY_SYMBOLS[job.salaryCurrency] ?? `${job.salaryCurrency} `;
   const amount = (value) =>
@@ -34,7 +43,7 @@ export function formatSalary(job) {
 function initialsOf(name) {
   return name
     .split(/\s+/)
-    .filter(Boolean)
+    .filter((word) => /[\p{L}\d]/u.test(word))
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join("");
@@ -66,7 +75,7 @@ export function toJobView(job, profileSkills) {
     setup: job.setup,
     type: job.type,
     salary: formatSalary(job),
-    hasSalary: Boolean(job.salaryMin || job.salaryMax),
+    hasSalary: hasSalary(job),
     tags: job.tags,
     skills,
     matchedSkills,

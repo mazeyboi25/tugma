@@ -1,4 +1,4 @@
-// Turns raw Himalayas / Jobicy API jobs into Tugma's `jobs` table shape.
+// Turns raw Himalayas / Jobicy / Lever API jobs into Tugma's `jobs` table shape.
 // Pure functions (no Convex APIs), so tests/jobSources.test.mjs can run them under Node.
 
 import { detectJobSkills } from "./skills.js";
@@ -6,6 +6,20 @@ import { detectJobSkills } from "./skills.js";
 export const SOURCES = {
   himalayas: { label: "Himalayas", homepage: "https://himalayas.app" },
   jobicy: { label: "Jobicy", homepage: "https://jobicy.com" },
+  lever: { label: "Lever", homepage: "https://www.lever.co" },
+};
+
+// Employers whose own Lever job feeds list Philippine jobs. If one asks to be left out, remove
+// its line; its jobs go at the first sync two days later.
+export const LEVER_EMPLOYERS = {
+  rise: "RISE",
+  pleased: "Pleased Inc",
+  snappr: "Snappr",
+  ninjavan: "Ninja Van",
+  lalamove: "Lalamove",
+  coins: "Coins.ph",
+  getwingapp: "Wing Assistant",
+  "emma-sleep": "Emma – The Sleep Company",
 };
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -28,6 +42,7 @@ export function htmlToText(html) {
     })
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ *\n */g, "\n")
+    .replace(/•\s+(?=[^•\s])/g, "• ") // <li><p>text</p></li> would leave the bullet on its own line
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -83,6 +98,7 @@ function finish(job) {
 
 export function normalizeHimalayas(raw) {
   if (!raw?.guid || !raw.title || !raw.companyName || !raw.applicationLink) return null;
+  if (raw.employmentType === "Volunteer") return null; // unpaid programs, not jobs
   return finish({
     source: "himalayas",
     externalId: raw.guid,
@@ -127,11 +143,67 @@ export function normalizeJobicy(raw) {
   });
 }
 
-// The same opening often appears on both sources; keep the first one seen.
+const LEVER_SETUPS = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
+
+// Employers type the job type by hand ("Permanent, Full-time"), so match on words.
+const LEVER_TYPES = [
+  [/intern/i, "Internship"],
+  [/part.?time/i, "Part-time"],
+  [/contract|fixed.?term/i, "Contract"],
+  [/full.?time|permanent/i, "Full-time"],
+];
+
+// Left out on purpose: "semi-month" and "bi-month", which employers also use for monthly pay
+// that is paid out twice a month, so the amount can't be trusted.
+const LEVER_PERIODS = {
+  "per-hour-wage": "hourly",
+  "per-week-salary": "weekly",
+  "per-month-salary": "monthly",
+  "per-year-salary": "yearly",
+};
+
+// Lever postings carry no closing date, and employers leave old ones up.
+const LEVER_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
+
+export function normalizeLever(raw, company) {
+  const place = raw?.categories?.location?.trim();
+  if (!raw?.id || !raw.text || !raw.hostedUrl || !raw.applyUrl || typeof raw.createdAt !== "number" || !place) return null;
+  if (raw.country !== "PH") return null;
+
+  const { commitment, department, team } = raw.categories;
+  const setup = LEVER_SETUPS[raw.workplaceType] ?? "Not specified";
+  const location = /philippines/i.test(place) ? place : `${place}, Philippines`;
+  const period = LEVER_PERIODS[raw.salaryRange?.interval];
+  const sections = (raw.lists ?? []).map(({ text, content }) => `<h3>${text}</h3>${content}`);
+  const main = htmlToText([raw.description, ...sections].join("<p>"));
+  // Some employers write the duties or benefits in the salary note, others repeat the main text there.
+  const salaryNote = htmlToText(raw.salaryDescription);
+  const repeated = salaryNote.split("\n").every((line) => main.includes(line));
+
+  return finish({
+    source: "lever",
+    externalId: raw.id,
+    title: raw.text.trim(),
+    company,
+    location: setup === "Not specified" ? location : `${setup} · ${location}`,
+    setup,
+    type: LEVER_TYPES.find(([words]) => words.test(commitment))?.[1] ?? normalizeType(commitment),
+    ...(period && salaryFields(raw.salaryRange.min, raw.salaryRange.max, raw.salaryRange.currency, period)),
+    description: [main, repeated ? "" : salaryNote, htmlToText(raw.additional)].filter(Boolean).join("\n\n"),
+    tags: [...new Set([department, team].filter(Boolean))],
+    applyUrl: raw.applyUrl,
+    sourceUrl: raw.hostedUrl,
+    postedAt: raw.createdAt,
+    expiresAt: raw.createdAt + LEVER_MAX_AGE_MS,
+  });
+}
+
+// The same opening often appears on more than one source; keep the first one seen. The same
+// title in two cities is two openings, unless the job is remote.
 export function dedupeJobs(jobs) {
   const seen = new Set();
   return jobs.filter((job) => {
-    const key = `${job.company}|${job.title}`.toLowerCase().replace(/\s+/g, " ");
+    const key = `${job.company}|${job.title}|${job.setup === "Remote" ? "" : job.location}`.toLowerCase().replace(/\s+/g, " ");
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

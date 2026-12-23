@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { dedupeJobs, htmlToText, normalizeHimalayas, normalizeJobicy } from "../convex/lib/jobSources.js";
+import { dedupeJobs, htmlToText, normalizeHimalayas, normalizeJobicy, normalizeLever } from "../convex/lib/jobSources.js";
 import { detectJobSkills, detectSkills, mentionsSkill } from "../convex/lib/skills.js";
 import { formatSalary, toJobView } from "../convex/lib/jobView.js";
 
@@ -11,6 +11,10 @@ test("htmlToText strips tags, keeps structure, decodes entities", () => {
     "<p><strong>About</strong> us &amp; you</p><ul><li>Excel</li><li>Fluent&nbsp;English</li></ul><script>alert(1)</script>&#8217;s &#x27;ok&#x27; &bogus;"
   );
   assert.equal(text, "About us & you\n\n• Excel\n• Fluent English\n’s 'ok' &bogus;");
+});
+
+test("htmlToText keeps a bullet and its paragraph on one line", () => {
+  assert.equal(htmlToText("<ul><li>\n<p>Encode reports</p>\n</li>\n<li><p>File them</p></li></ul>"), "• Encode reports\n\n• File them");
 });
 
 test("skills match whole words only, including symbol names", () => {
@@ -51,6 +55,7 @@ test("normalizeHimalayas maps fields and keeps applicationLink unchanged", () =>
   assert.equal(job.postedAt, 1796167736000);
   assert.deepEqual(job.skills, ["Customer service", "Scheduling", "English"]);
   assert.equal(normalizeHimalayas({ ...himalayasRaw, applicationLink: "" }), null);
+  assert.equal(normalizeHimalayas({ ...himalayasRaw, employmentType: "Volunteer" }), null);
 });
 
 test("normalizeJobicy maps fields, multi-country location and yearly salary", () => {
@@ -76,6 +81,60 @@ test("normalizeJobicy maps fields, multi-country location and yearly salary", ()
   assert.equal(job.applyUrl, job.sourceUrl);
   assert.equal(formatSalary(job), "$7.5K – $9K/yr");
   assert.ok(job.skills.includes("Zendesk") && job.skills.includes("Help desk"));
+});
+
+const leverRaw = {
+  id: "abc",
+  text: "Warehouse Supervisor",
+  country: "PH",
+  workplaceType: "onsite",
+  createdAt: 1796870740472,
+  categories: { commitment: "Permanent, Full-time", department: "Logistics", team: "Logistics", location: "Cebu City" },
+  description: "<div>About us</div>",
+  lists: [{ text: "Duties", content: "<li>Inventory</li>" }],
+  additional: "<div>Apply soon</div>",
+  salaryRange: { min: 30000, max: 40000, currency: "PHP", interval: "per-month-salary" },
+  hostedUrl: "https://jobs.lever.co/acme/abc",
+  applyUrl: "https://jobs.lever.co/acme/abc/apply",
+};
+
+test("normalizeLever maps an on-site job and joins its description sections", () => {
+  const job = normalizeLever(leverRaw, "Acme");
+  assert.equal(job.location, "On-site · Cebu City, Philippines");
+  assert.equal(job.setup, "On-site");
+  assert.equal(job.type, "Full-time");
+  assert.equal(job.description, "About us\n\nDuties\n\n• Inventory\n\nApply soon");
+  assert.equal(formatSalary(job), "₱30K – ₱40K/mo");
+  assert.deepEqual(job.tags, ["Logistics"]);
+  assert.equal(job.expiresAt - job.postedAt, 90 * 24 * 60 * 60 * 1000);
+});
+
+test("normalizeLever skips jobs outside the Philippines and pay with an unclear period", () => {
+  assert.equal(normalizeLever({ ...leverRaw, country: "SG" }, "Acme"), null);
+  const unclear = normalizeLever({ ...leverRaw, salaryRange: { ...leverRaw.salaryRange, interval: "semi-month-salary" } }, "Acme");
+  assert.equal(formatSalary(unclear), "Salary not listed");
+  const bare = normalizeLever({ ...leverRaw, workplaceType: "unspecified", salaryRange: undefined, lists: undefined }, "Acme");
+  assert.equal(bare.location, "Cebu City, Philippines");
+});
+
+test("normalizeLever keeps duties written in the salary note, but not a repeat of the main text", () => {
+  const withNote = (salaryDescription) => normalizeLever({ ...leverRaw, salaryDescription }, "Acme").description;
+  assert.equal(withNote("<div>HMO included</div>"), "About us\n\nDuties\n\n• Inventory\n\nHMO included\n\nApply soon");
+  assert.equal(withNote("<p>Duties</p><li>Inventory</li>"), withNote(undefined));
+});
+
+test("dedupeJobs keeps the same on-site title in two cities", () => {
+  const cebu = normalizeLever(leverRaw, "Acme");
+  const davao = normalizeLever({ ...leverRaw, id: "def", categories: { ...leverRaw.categories, location: "Davao City" } }, "Acme");
+  assert.equal(dedupeJobs([cebu, davao, cebu]).length, 2);
+});
+
+test("peso pay too low to be true is not shown, real peso pay is", () => {
+  const peso = (salaryMin, salaryMax, salaryPeriod) => formatSalary({ salaryMin, salaryMax, salaryPeriod, salaryCurrency: "PHP" });
+  assert.equal(peso(90000, 100000, "year"), "Salary not listed");
+  assert.equal(peso(1800, 1800, "month"), "Salary not listed");
+  assert.equal(peso(800000, 850000, "year"), "₱800K – ₱850K/yr");
+  assert.equal(peso(20000, 30000, "month"), "₱20K – ₱30K/mo");
 });
 
 test("formatSalary handles missing salary", () => {
@@ -112,6 +171,12 @@ test("boilerplate words count only when in the title or tags", () => {
   assert.ok(!skills.includes("Insurance"));
   assert.ok(!skills.includes("Recruitment"));
   assert.ok(detectJobSkills("Insurance Sales Agent", "").includes("Insurance"));
+});
+
+test("phrases that only contain a skill's name don't count", () => {
+  const found = (text) => detectJobSkills("Role", text);
+  assert.deepEqual(found("Swift execution? No: swift execution, foreign currency translation, Filipino candidates"), ["Swift"]);
+  assert.ok(found("Fluent in English and Filipino").includes("Filipino"));
 });
 
 test("match ignores free-text hits and maps phrasings onto the vocabulary", () => {

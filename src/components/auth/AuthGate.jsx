@@ -1,52 +1,45 @@
-import { SignInButton, SignUpButton } from "@clerk/react";
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { useEffect, useState } from "react";
+import { ClerkFailed } from "@clerk/react";
+import { useConvexAuth } from "convex/react";
 
+import PublicSite from "../../pages/PublicSite";
+import { readStoredValue, writeStoredValue } from "../../utils/localStorage";
 import TugmaLogo from "../brand/TugmaLogo";
 import UserSync from "./UserSync";
 import "./AuthGate.css";
 
+const SIGNED_IN_KEY = "tugma.signedIn";
+
 function AuthGate({ children }) {
-  return (
-    <>
-      <AuthLoading>
-        <div className="auth-screen" aria-busy="true">
-          <TugmaLogo />
-        </div>
-      </AuthLoading>
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  // Whether this browser was signed in last time. Only decides what shows while sign-in loads.
+  const [wasSignedIn] = useState(() => readStoredValue(SIGNED_IN_KEY, false));
 
-      <Unauthenticated>
-        <main className="auth-screen">
-          <div className="auth-card">
-            <TugmaLogo />
-            <h1>Find work that fits your skills</h1>
-            <p>
-              Real remote jobs open to the Philippines, matched against the
-              skills on your profile.
-            </p>
+  useEffect(() => {
+    if (!isLoading) writeStoredValue(SIGNED_IN_KEY, isAuthenticated);
+  }, [isLoading, isAuthenticated]);
 
-            <div className="auth-card__actions">
-              <SignUpButton mode="modal">
-                <button className="auth-button auth-button--primary" type="button">
-                  Create account
-                </button>
-              </SignUpButton>
-
-              <SignInButton mode="modal">
-                <button className="auth-button" type="button">
-                  Sign in
-                </button>
-              </SignInButton>
-            </div>
-          </div>
-        </main>
-      </Unauthenticated>
-
-      <Authenticated>
+  if (isAuthenticated) {
+    return (
+      <>
         <UserSync />
         {children}
-      </Authenticated>
-    </>
-  );
+      </>
+    );
+  }
+
+  if (isLoading && wasSignedIn) {
+    return (
+      <div className="auth-screen" aria-busy="true">
+        <TugmaLogo />
+        <ClerkFailed>
+          <p role="alert">Sign-in couldn't load. Check your connection, then reload the page.</p>
+        </ClerkFailed>
+      </div>
+    );
+  }
+
+  return <PublicSite />;
 }
 
 export default AuthGate;

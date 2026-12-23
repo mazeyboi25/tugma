@@ -56,7 +56,7 @@ function ForYouPage({ onNavigate }) {
 
           <p>
             {today}
-            {liveJobs ? ` · ${liveJobs.length} remote roles open to the Philippines` : ""}
+            {liveJobs ? ` · ${liveJobs.length} roles open to the Philippines` : ""}
           </p>
         </div>
       </motion.header>
@@ -84,7 +84,7 @@ function ForYouPage({ onNavigate }) {
         {liveJobs?.length === 0 && (
           <p className="for-you__empty">
             No listings right now. Tugma refreshes
-            real remote jobs open to the Philippines
+            real jobs open to the Philippines
             every day.
           </p>
         )}
