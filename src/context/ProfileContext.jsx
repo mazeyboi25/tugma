@@ -152,14 +152,6 @@ export function ProfileProvider({
       [runProfileMutation, removeSkillMutation]
     );
 
-  const updateAbout =
-    useCallback(
-      (about) => {
-        void runProfileMutation(updateCurrentProfile, { about });
-      },
-      [runProfileMutation, updateCurrentProfile]
-    );
-
   const updatePreferences =
     useCallback(
       (next) => {
@@ -314,7 +306,8 @@ export function ProfileProvider({
 
         removeSkill,
 
-        updateAbout,
+        // Rejects on failure, so the form can keep the text and show an error.
+        updateProfile: updateCurrentProfile,
 
         updatePreferences,
 
@@ -334,7 +327,7 @@ export function ProfileProvider({
         profile,
         addSkill,
         removeSkill,
-        updateAbout,
+        updateCurrentProfile,
         updatePreferences,
         replaceResume,
         getResumeDownloadUrl,
