@@ -1,0 +1,28 @@
+.profile-form { margin-top: 28px; padding: 23px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 21px; }
+.profile-form h2 { color: var(--color-text); font-size: 18px; }
+.profile-form__grid { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; align-items: start; }
+.profile-form__field--wide { grid-column: 1 / -1; }
+.profile-form__field label { display: block; color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+.profile-form__field input, .profile-form__field textarea { width: 100%; margin-top: 6px; padding: 10px 12px; color: var(--color-text); background: #fff; border: 1px solid var(--color-text-muted); border-radius: 11px; font-size: var(--text-base); line-height: 1.5; }
+.profile-form__field input { height: 44px; }
+.profile-form__field textarea { display: block; resize: vertical; }
+.profile-form__field :is(input, textarea):focus { border-color: var(--color-primary); }
+.profile-form__field :is(input, textarea)[aria-invalid] { border-color: var(--color-danger); }
+.profile-form__hint { margin-top: 5px; color: var(--color-text-soft); font-size: var(--text-xs); }
+.profile-form__error { margin-top: 5px; color: #9c453e; font-size: var(--text-sm); font-weight: 600; }
+.profile-form > .profile-form__error { margin-top: 18px; }
+.profile-form__offline:not(:empty) { margin-top: 18px; color: var(--color-text-soft); font-size: var(--text-sm); }
+.profile-form__actions { margin-top: 22px; display: flex; gap: 8px; }
+.profile-form__actions button { min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: var(--text-base); font-weight: 600; cursor: pointer; transition: background 160ms ease; }
+.profile-form__actions button:is(:disabled, [aria-disabled="true"]) { opacity: .6; cursor: not-allowed; }
+.profile-form__save { color: #fff; background: var(--color-primary-dark); }
+.profile-form__save:hover:not([aria-disabled="true"]) { background: var(--color-primary); }
+.profile-form__cancel { color: var(--color-primary-dark); background: transparent; }
+.profile-form__cancel:hover:not(:disabled) { background: var(--color-primary-faint); }
+
+@media (max-width: 760px) {
+  .profile-form { padding: 18px 16px; }
+  .profile-form__grid { grid-template-columns: 1fr; }
+  /* iOS zooms the page when a focused field's text is under 16px. */
+  .profile-form__field input, .profile-form__field textarea { font-size: 16px; }
+}

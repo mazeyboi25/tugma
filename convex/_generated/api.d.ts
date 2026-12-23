@@ -9,7 +9,6 @@
  */
 
 import type * as applications from "../applications.js";
-import type * as convex from "../convex.js";
 import type * as crons from "../crons.js";
 import type * as evidence from "../evidence.js";
 import type * as jobSync from "../jobSync.js";
@@ -32,7 +31,6 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   applications: typeof applications;
-  convex: typeof convex;
   crons: typeof crons;
   evidence: typeof evidence;
   jobSync: typeof jobSync;

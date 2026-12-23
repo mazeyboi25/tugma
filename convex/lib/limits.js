@@ -22,6 +22,12 @@ export function checkList(field, list, maxItems = LIMITS.listItems, maxLength = 
   for (const item of list) checkText(field, item, maxLength);
 }
 
+export function checkYear(field, value) {
+  if (!Number.isInteger(value) || value < 1900 || value > 2200) {
+    throw new Error(`${field} must be a four-digit year`);
+  }
+}
+
 export function checkUrl(field, value) {
   checkText(field, value, LIMITS.url);
   // Rendered as links: only allow web URLs (blocks javascript:, data:, etc.).
