@@ -13,6 +13,7 @@ import type * as crons from "../crons.js";
 import type * as evidence from "../evidence.js";
 import type * as jobSync from "../jobSync.js";
 import type * as jobs from "../jobs.js";
+import type * as lib_applications from "../lib/applications.js";
 import type * as lib_jobSources from "../lib/jobSources.js";
 import type * as lib_jobView from "../lib/jobView.js";
 import type * as lib_limits from "../lib/limits.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   evidence: typeof evidence;
   jobSync: typeof jobSync;
   jobs: typeof jobs;
+  "lib/applications": typeof lib_applications;
   "lib/jobSources": typeof lib_jobSources;
   "lib/jobView": typeof lib_jobView;
   "lib/limits": typeof lib_limits;

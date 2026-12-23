@@ -12,6 +12,16 @@ import {
   toJobView,
 } from "./lib/jobView";
 
+import {
+  APPLICATION_STAGES,
+  isCalendarDate,
+  manilaDate,
+} from "./lib/applications.js";
+
+import { LIMITS, checkText } from "./lib/limits.js";
+
+const MAX_TIMELINE = 100;
+
 async function getCurrentUser(ctx) {
   const identity =
     await ctx.auth.getUserIdentity();
@@ -162,16 +172,7 @@ export const submit =
         Date.now();
 
       const appliedAt =
-        new Intl.DateTimeFormat(
-          "en-PH",
-          {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }
-        ).format(
-          new Date(now)
-        );
+        manilaDate(now);
 
       return await ctx.db.insert(
         "applications",
@@ -230,6 +231,50 @@ export const submit =
     },
   });
 
+// The candidate's own record of how an application is going. Only named fields change.
+export const update =
+  mutation({
+    args: {
+      applicationId: v.id("applications"),
+      status: v.optional(v.union(...APPLICATION_STAGES.map((stage) => v.literal(stage)))),
+      notes: v.optional(v.string()),
+      followUpOn: v.optional(v.string()), // "" clears it
+    },
+
+    handler: async (ctx, { applicationId, status, notes, followUpOn }) => {
+      const user = await getCurrentUser(ctx);
+      const application = await ctx.db.get(applicationId);
+
+      if (!application || application.userId !== user._id) {
+        throw new Error("Application not found");
+      }
+
+      const now = Date.now();
+      const changes = { updatedAt: now };
+
+      if (notes !== undefined) {
+        checkText("notes", notes, LIMITS.long);
+        changes.notes = notes;
+      }
+
+      if (followUpOn !== undefined) {
+        if (followUpOn && !isCalendarDate(followUpOn)) throw new Error("Follow-up date is not valid");
+        changes.followUpOn = followUpOn || undefined; // patch removes it
+      }
+
+      if (status !== undefined && status !== application.status) {
+        if (application.status === "Withdrawn") throw new Error("This application was withdrawn");
+        changes.status = status;
+        changes.timeline = [
+          ...application.timeline,
+          { id: `stage-${now}`, label: `Moved to ${status}`, date: manilaDate(now) },
+        ].slice(-MAX_TIMELINE);
+      }
+
+      await ctx.db.patch(applicationId, changes);
+    },
+  });
+
 export const withdraw =
   mutation({
     args: {
@@ -277,15 +322,7 @@ export const withdraw =
         Date.now();
 
       const date =
-        new Intl.DateTimeFormat(
-          "en-PH",
-          {
-            month: "short",
-            day: "numeric",
-          }
-        ).format(
-          new Date(now)
-        );
+        manilaDate(now);
 
       await ctx.db.patch(
         application._id,

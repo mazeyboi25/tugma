@@ -13,28 +13,29 @@ import ApplicationPipeline from "../components/applications/ApplicationPipeline"
 
 import { useState } from "react";
 import ApplicationDetailDrawer from "../components/applications/ApplicationDetailDrawer";
+import { followUpLabel, isFollowUpDue, todayISO } from "../utils/applications";
 
 function ApplicationsPage() {
   const [
-    selectedApplication, 
-    setSelectedApplication
+    selectedId,
+    setSelectedId
   ] = useState(null);
 
   const {
     applications,
+    isApplicationsLoading,
   } = useApplications();
 
-  const viewedCount =
+  const today = todayISO();
+
+  const openCount =
     applications.filter(
-      (application) =>
-        application.status === "Viewed"
+      ({ status }) =>
+        status !== "Withdrawn" && status !== "Not selected"
     ).length;
 
-  const interviewCount =
-    applications.filter(
-      (application) =>
-        application.status === "Interview"
-    ).length;
+  const dueCount =
+    applications.filter((application) => isFollowUpDue(application, today)).length;
 
   return (
     <div className="applications-page">
@@ -54,15 +55,15 @@ function ApplicationsPage() {
         </div>
 
         <div>
-          <strong>{viewedCount}</strong>
+          <strong>{openCount}</strong>
 
-          <span>Viewed</span>
+          <span>Still open</span>
         </div>
 
         <div>
-          <strong>{interviewCount}</strong>
+          <strong>{dueCount}</strong>
 
-          <span>Interviews</span>
+          <span>Follow-ups due</span>
         </div>
       </div>
 
@@ -79,7 +80,7 @@ function ApplicationsPage() {
               key={application.id}
               type="button"
               className="application-row"
-              onClick={() => setSelectedApplication(application)}
+              onClick={() => setSelectedId(application.id)}
             >
               <div className="application-row__logo">
                 <BriefcaseBusiness size={17} strokeWidth={1.7} />
@@ -92,13 +93,17 @@ function ApplicationsPage() {
               </div>
 
               <div className="application-row__details">
-                <span>{application.appliedAt}</span>
+                <span>Applied {application.appliedAt}</span>
 
-                <small>Applied</small>
+                {followUpLabel(application, today) && (
+                  <small className={isFollowUpDue(application, today) ? "application-row__due" : undefined}>
+                    {followUpLabel(application, today)}
+                  </small>
+                )}
               </div>
 
               <span
-                className={`application-status application-status--${application.status.toLowerCase()}`}
+                className={`application-status application-status--${application.status.toLowerCase().replace(" ", "-")}`}
               >
                 {application.status}
               </span>
@@ -107,12 +112,14 @@ function ApplicationsPage() {
             </button>
           ))
         ) : (
-          <div className="applications-page__empty">No applications yet.</div>
+          <div className="applications-page__empty">
+            {isApplicationsLoading ? "Loading your applications…" : "No applications yet. Apply to a job from Discover and it shows up here."}
+          </div>
         )}
       </section>
       <ApplicationDetailDrawer
-        application={selectedApplication}
-        onClose={() => setSelectedApplication(null)}
+        application={applications.find(({ id }) => id === selectedId)}
+        onClose={() => setSelectedId(null)}
       />
     </div>
   );
