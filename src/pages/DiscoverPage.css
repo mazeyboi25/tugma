@@ -98,6 +98,14 @@
   }
 }
 
+.discover-page__notice {
+  margin-top: 18px;
+
+  color: var(--color-text-soft);
+
+  font-size: var(--text-base);
+}
+
 .discover-search {
   height: 48px;
 

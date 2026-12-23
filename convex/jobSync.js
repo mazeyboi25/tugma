@@ -1,5 +1,5 @@
-// Pulls real remote listings open to Philippine applicants from Himalayas and Jobicy,
-// stores them in `jobs`, and removes listings the sources no longer return.
+// Pulls real listings open to Philippine applicants from Himalayas, Jobicy and employers' own
+// Lever feeds, stores them in `jobs`, and removes listings the sources no longer return.
 // Runs on a schedule (convex/crons.js); can also be run by hand: npx convex run jobSync:syncAll
 
 import {
@@ -13,8 +13,10 @@ import { v } from "convex/values";
 
 import {
   dedupeJobs,
+  LEVER_EMPLOYERS,
   normalizeHimalayas,
   normalizeJobicy,
+  normalizeLever,
 } from "./lib/jobSources.js";
 
 const USER_AGENT = "TugmaJobSync/1.0";
@@ -26,12 +28,15 @@ const JOBICY_PAGES = 3;
 // A job its source stopped returning for this long is treated as closed (sources close jobs before expiry).
 const STALE_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
 
-const SOURCE_ORDER = ["himalayas", "jobicy"];
+const SOURCE_ORDER = ["himalayas", "jobicy", "lever"];
 
 const SYSTEM_KEYS = new Set(["_id", "_creationTime", "fetchedAt"]);
 
 async function getJson(url) {
-  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
+  const response = await fetch(url, {
+    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+    signal: AbortSignal.timeout(45_000), // a hung source must not hold up the others
+  });
   if (!response.ok) {
     throw new Error(`${url} returned ${response.status}`);
   }
@@ -64,13 +69,32 @@ async function fetchJobicy() {
   return jobs.filter(Boolean);
 }
 
+// One employer at a time, a second apart (Lever's crawl delay). An employer whose feed fails is
+// skipped; its jobs stay until they go stale.
+async function fetchLever() {
+  const jobs = [];
+  let answered = 0;
+  for (const [site, company] of Object.entries(LEVER_EMPLOYERS)) {
+    try {
+      const postings = await getJson(`https://api.lever.co/v0/postings/${site}?mode=json`);
+      jobs.push(...postings.map((raw) => normalizeLever(raw, company)));
+      answered++;
+    } catch (error) {
+      console.error(`Lever employer ${site} failed:`, error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  if (answered === 0) throw new Error("No Lever employer answered");
+  return jobs.filter((job) => job && job.expiresAt > Date.now());
+}
+
 export const syncAll = internalAction({
   args: {},
   handler: async (ctx) => {
     const fetchedAt = Date.now();
 
-    // One source failing must not wipe the other's listings, so each is fetched independently.
-    const results = await Promise.allSettled([fetchHimalayas(), fetchJobicy()]);
+    // One source failing must not wipe another's listings, so each is fetched independently.
+    const results = await Promise.allSettled([fetchHimalayas(), fetchJobicy(), fetchLever()]);
     const succeeded = SOURCE_ORDER.filter((_, i) => results[i].status === "fulfilled");
     results.forEach((result, i) => {
       if (result.status === "rejected") console.error(`Job source ${SOURCE_ORDER[i]} failed:`, result.reason);
@@ -97,8 +121,10 @@ export const syncAll = internalAction({
   },
 });
 
+const sourceValidator = v.union(v.literal("himalayas"), v.literal("jobicy"), v.literal("lever"));
+
 const jobValidator = v.object({
-  source: v.union(v.literal("himalayas"), v.literal("jobicy")),
+  source: sourceValidator,
   externalId: v.string(),
   title: v.string(),
   company: v.string(),
@@ -151,7 +177,7 @@ export const upsertJobs = internalMutation({
 export const removeStale = internalMutation({
   args: {
     olderThan: v.number(),
-    sources: v.array(v.union(v.literal("himalayas"), v.literal("jobicy"))),
+    sources: v.array(sourceValidator),
   },
   handler: async (ctx, { olderThan, sources }) => {
     const now = Date.now();

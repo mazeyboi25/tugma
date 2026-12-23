@@ -73,8 +73,12 @@ const TITLE_ONLY = new Set([
   "Recruitment", "Insurance", "Payroll", "Sales", "Accounting", "Logistics", "Excel", "Real estate",
 ]);
 
+// Phrases that contain a skill's name but don't ask for it: "swift execution", "currency
+// translation", "Filipino candidates".
+const NOT_SKILLS = /\bswift\b|[Cc]urrency translation|Filipino (?:national|candidate|user|professional|audience|talent|online communit)/g;
+
 export function detectJobSkills(titleAndTags, description) {
   const fromTitle = detectSkills(titleAndTags);
-  const fromBody = detectSkills(description).filter((skill) => !TITLE_ONLY.has(skill));
+  const fromBody = detectSkills(description.replace(NOT_SKILLS, " ")).filter((skill) => !TITLE_ONLY.has(skill));
   return SKILL_VOCABULARY.filter((skill) => fromTitle.includes(skill) || fromBody.includes(skill));
 }

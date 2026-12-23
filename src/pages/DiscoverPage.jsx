@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -18,6 +19,9 @@ import {
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
+import { jobIdFromPath, PAGE_PATHS } from "../utils/pages";
+import { searchable } from "../utils/publicJobs";
+
 import "./DiscoverPage.css";
 
 function DiscoverPage() {
@@ -25,6 +29,24 @@ function DiscoverPage() {
     useQuery(api.jobs.listOpen);
   const [selectedJob, setSelectedJob] =
     useState(null);
+
+  // A job's own address, such as one opened before signing in, opens that job here.
+  const [linkedJobId] =
+    useState(() => jobIdFromPath(window.location.pathname));
+  const linkedJob =
+    useQuery(api.jobs.get, linkedJobId ? { id: linkedJobId } : "skip");
+  const [linkOpened, setLinkOpened] =
+    useState(false);
+
+  if (linkedJob && !linkOpened) {
+    setLinkOpened(true);
+    setSelectedJob(linkedJob);
+  }
+
+  // The address has done its job once the listing is open, unless the person has already moved on.
+  useEffect(() => {
+    if (linkedJob !== undefined && jobIdFromPath(window.location.pathname)) window.history.replaceState(null, "", PAGE_PATHS.Discover);
+  }, [linkedJob]);
 
   const [query, setQuery] =
     useState("");
@@ -58,19 +80,17 @@ function DiscoverPage() {
 
   const filteredJobs = useMemo(() => {
     const normalized =
-      query.trim().toLowerCase();
+      searchable(query.trim());
 
     return jobs.filter((job) => {
-      const searchableText = [
+      const searchableText = searchable([
         job.title,
         job.company,
         job.location,
         job.setup,
         ...job.tags,
         ...job.skills,
-      ]
-        .join(" ")
-        .toLowerCase();
+      ].join(" "));
 
       const matchesSearch =
         !normalized ||
@@ -131,6 +151,12 @@ function DiscoverPage() {
           Filters
         </button>
       </header>
+
+      {linkedJob === null && (
+        <p className="discover-page__notice" role="status">
+          That job is no longer listed. Here are the jobs open now.
+        </p>
+      )}
 
       <label className="discover-search">
         <Search
@@ -273,7 +299,7 @@ function DiscoverPage() {
               </strong>
 
               <span>
-                Tugma refreshes real remote
+                Tugma refreshes real
                 jobs open to the Philippines
                 every day. Check back
                 soon.

@@ -9,8 +9,14 @@ export const PAGE_PATHS = {
   Settings: "/settings",
 };
 
+// The job id in a /jobs/<id> address, or undefined.
+export function jobIdFromPath(pathname) {
+  return pathname.match(/^\/jobs\/([^/]+)\/?$/i)?.[1];
+}
+
 // The page name for an address, or undefined when no page lives there.
 export function pageFromPath(pathname) {
+  if (jobIdFromPath(pathname)) return "Discover";
   const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
   return Object.keys(PAGE_PATHS).find((page) => PAGE_PATHS[page] === path);
 }

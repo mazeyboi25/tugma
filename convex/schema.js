@@ -111,7 +111,8 @@ export default defineSchema({
   jobs: defineTable({
     source: v.union(
       v.literal("himalayas"),
-      v.literal("jobicy")
+      v.literal("jobicy"),
+      v.literal("lever")
     ),
 
     externalId: v.string(),
