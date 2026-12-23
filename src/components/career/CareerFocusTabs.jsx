@@ -3,7 +3,10 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import "./CareerFocusTabs.css";
 
+const CLOSEST = 5;
+
 function CareerFocusTabs({ tracks }) {
+  const [showAll, setShowAll] = useState(false);
   const [activeId, setActiveId] = useState(tracks[0]?.id ?? "");
 
   const activeTrack = useMemo(
@@ -15,8 +18,9 @@ function CareerFocusTabs({ tracks }) {
 
   return (
     <div className="career-focus">
-      <div className="career-focus__tabs" role="tablist" aria-label="Career role comparison">
-        {tracks.map((track) => (
+      <div>
+        <div className="career-focus__tabs" role="tablist" aria-label="Career role comparison">
+        {(showAll ? tracks : tracks.slice(0, CLOSEST)).map((track) => (
           <button
             key={track.id}
             type="button"
@@ -29,6 +33,12 @@ function CareerFocusTabs({ tracks }) {
             <small>{track.score}% ready</small>
           </button>
         ))}
+        </div>
+        {!showAll && tracks.length > CLOSEST && (
+          <button type="button" className="career-focus__more" onClick={() => setShowAll(true)}>
+            Show all {tracks.length} roles
+          </button>
+        )}
       </div>
 
       <motion.div
@@ -54,7 +64,7 @@ function CareerFocusTabs({ tracks }) {
             <div className="career-focus__skills">
               {activeTrack.matched.length ? activeTrack.matched.map((skill) => (
                 <span key={skill}><CheckCircle2 size={12} strokeWidth={1.8} />{skill}</span>
-              )) : <small>No modeled skills matched yet.</small>}
+              )) : <small>None yet.</small>}
             </div>
           </div>
 
@@ -63,7 +73,7 @@ function CareerFocusTabs({ tracks }) {
             <div className="career-focus__gaps">
               {activeTrack.missing.length ? activeTrack.missing.map((skill) => (
                 <span key={skill}>{skill}</span>
-              )) : <small>No gaps in the current role model.</small>}
+              )) : <small>You have every skill listed for this role.</small>}
             </div>
           </div>
         </div>

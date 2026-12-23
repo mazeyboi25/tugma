@@ -1,16 +1,15 @@
-import { careerTracks } from "../data/career";
+import { detectSkills } from "../../convex/lib/skills.js";
+import { careerTracks } from "../data/career.js";
 
-function hasSkill(skills, skill) {
-  return skills.some((item) => item.toLowerCase() === skill.toLowerCase());
-}
-
+// Best fit first. Skills are recognised the same way as in job matching, so "MS Excel" counts as Excel.
 export function getCareerReadiness(profile) {
+  const have = new Set(detectSkills(profile.skills.join("\n")));
+
   return careerTracks.map((track) => {
     const allSkills = [...track.coreSkills, ...track.growthSkills];
-    const matched = allSkills.filter((skill) => hasSkill(profile.skills, skill));
-    const missing = allSkills.filter((skill) => !hasSkill(profile.skills, skill));
-    const coreMatched = track.coreSkills.filter((skill) => hasSkill(profile.skills, skill)).length;
-    const coreWeight = coreMatched / track.coreSkills.length;
+    const matched = allSkills.filter((skill) => have.has(skill));
+    const missing = allSkills.filter((skill) => !have.has(skill));
+    const coreWeight = track.coreSkills.filter((skill) => have.has(skill)).length / track.coreSkills.length;
     const totalWeight = matched.length / allSkills.length;
     const score = Math.round((coreWeight * 0.7 + totalWeight * 0.3) * 100);
 
@@ -18,10 +17,10 @@ export function getCareerReadiness(profile) {
   }).sort((a, b) => b.score - a.score);
 }
 
+// Skills missing from the closest tracks. Empty until at least one track matches.
 export function getPrioritySkills(profile) {
-  const readiness = getCareerReadiness(profile);
   const counts = new Map();
-  readiness.slice(0, 3).forEach((track) => {
+  getCareerReadiness(profile).filter(({ score }) => score > 0).slice(0, 3).forEach((track) => {
     track.missing.forEach((skill) => counts.set(skill, (counts.get(skill) || 0) + 1));
   });
   return [...counts.entries()]

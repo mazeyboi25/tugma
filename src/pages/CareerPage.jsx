@@ -3,13 +3,13 @@ import { useProfile } from "../context/ProfileContext";
 import { getCareerReadiness } from "../utils/careerReadiness";
 import CareerFocusTabs from "../components/career/CareerFocusTabs";
 import OpportunityImpact from "../components/career/OpportunityImpact";
-import LearningRecommendations from "../components/career/LearningRecommendations";
 import "./CareerPage.css";
 
 function CareerPage() {
   const { profile } = useProfile();
   const tracks = getCareerReadiness(profile);
   const strongest = tracks[0];
+  const hasFit = strongest.score > 0;
 
   return (
     <div className="career-page">
@@ -21,10 +21,10 @@ function CareerPage() {
       <section className="career-hero">
         <div className="career-hero__icon"><Route size={22} strokeWidth={1.7}/></div>
         <div className="career-hero__copy">
-          <h2>Best fit: {strongest.title}</h2>
-          <p>{strongest.description}</p>
+          <h2>{hasFit ? `Best fit: ${strongest.title}` : "No close fit yet"}</h2>
+          <p>{hasFit ? strongest.description : "Add the skills you have on your Profile page and Tugma will compare them with each role."}</p>
         </div>
-        <div className="career-hero__score"><strong>{strongest.score}%</strong><span>ready</span></div>
+        {hasFit && <div className="career-hero__score"><strong>{strongest.score}%</strong><span>ready</span></div>}
       </section>
 
       <section className="career-tracks">
@@ -32,7 +32,6 @@ function CareerPage() {
         <CareerFocusTabs tracks={tracks} />
       </section>
       <OpportunityImpact />
-      <LearningRecommendations />
     </div>
   );
 }

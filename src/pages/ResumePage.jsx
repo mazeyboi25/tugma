@@ -8,6 +8,7 @@ import "./ResumePage.css";
 
 function ResumePage() {
   const { profile } = useProfile();
+  const closest = getCareerReadiness(profile)[0];
   return (
     <div className="resume-page">
       <header className="resume-page__header">
@@ -44,8 +45,8 @@ function ResumePage() {
         <section className="resume-insight-card">
           <Sparkles size={20} strokeWidth={1.7} />
           <h2>
-            {profile.skills.length
-              ? `Your skills match ${getCareerReadiness(profile)[0].title} roles most closely.`
+            {closest.score > 0
+              ? `Your skills match ${closest.title} roles most closely.`
               : "Add skills to your profile to see which roles you match."}
           </h2>
           <p>
@@ -57,8 +58,8 @@ function ResumePage() {
           <ShieldCheck size={20} strokeWidth={1.7} />
           <h2>Application privacy</h2>
           <p>
-            Your resume is only attached to an application when you choose to
-            submit it.
+            Only you can open your resume in Tugma. It's never sent to
+            employers, so attach it yourself when you apply.
           </p>
         </section>
         <ExtractedSkills />
