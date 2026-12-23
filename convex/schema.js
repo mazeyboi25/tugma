@@ -33,6 +33,15 @@ export default defineSchema({
       v.number()
     ),
 
+    // Resume improver trial (see convex/lib/improver.js).
+    improver: v.optional(
+      v.object({
+        runs: v.number(),
+        startedAt: v.number(),
+        lastRunAt: v.number(),
+      })
+    ),
+
     createdAt: v.number(),
   }).index(
     "by_clerk_id",
@@ -314,6 +323,20 @@ export default defineSchema({
 
     storageKey: v.optional(
       v.string()
+    ),
+
+    // Latest suggestions for this file; cleared when another resume is uploaded.
+    improvement: v.optional(
+      v.object({
+        suggestions: v.array(
+          v.object({
+            original: v.string(),
+            improved: v.string(),
+            reason: v.string(),
+          })
+        ),
+        questions: v.array(v.string()),
+      })
     ),
 
     createdAt: v.number(),

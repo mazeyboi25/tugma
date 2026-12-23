@@ -4,6 +4,7 @@ import { getCareerReadiness } from "../utils/careerReadiness";
 import ResumeUploader from "../components/resume/ResumeUploader";
 import ResumeScore from "../components/resume/ResumeScore";
 import ResumeSkills from "../components/resume/ResumeSkills";
+import ResumeImprover from "../components/resume/ResumeImprover";
 import "./ResumePage.css";
 
 function ResumePage() {
@@ -64,6 +65,7 @@ function ResumePage() {
         </section>
         {/* Starts over when a different resume is uploaded. */}
         <ResumeSkills key={profile.resume?.updatedAt} />
+        <ResumeImprover key={`improve-${profile.resume?.updatedAt}`} />
       </div>
     </div>
   );

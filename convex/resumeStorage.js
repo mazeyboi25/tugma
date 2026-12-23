@@ -172,7 +172,7 @@ const RESUME_PAGES = Array.from({ length: 20 }, (_, i) => i + 1);
 
 // The text of the caller's saved resume, or null when there is none to read
 // (scanned pages, a damaged file or a password).
-async function readResumeText(ctx, identity) {
+export async function readResumeText(ctx, identity) {
   const resume = await ctx.runQuery(api.resumes.current);
 
   if (!resume?.storageKey?.startsWith(`resumes/${identity.subject}/`)) {
