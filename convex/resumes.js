@@ -182,27 +182,34 @@ export const saveMetadata =
       );
     },
   });
-const UPLOAD_COOLDOWN_MS = 30 * 1000;
 
-// Called by resumeStorage.createUploadUrl before signing: one upload URL per user every 30 s,
-// so a script can't mint unlimited S3 objects.
+// Lets one user through at most once per `cooldownMs`, so a script can't run up storage or compute.
+async function claimSlot(ctx, clerkId, field, cooldownMs) {
+  const user = await ctx.db
+    .query("users")
+    .withIndex("by_clerk_id", (q) => q.eq("clerkId", clerkId))
+    .unique();
+
+  if (!user) {
+    throw new Error("User has not been synced yet");
+  }
+
+  const now = Date.now();
+  if (user[field] && now - user[field] < cooldownMs) {
+    throw new Error("Please wait a few seconds before trying again");
+  }
+
+  await ctx.db.patch(user._id, { [field]: now });
+}
+
+// Called by resumeStorage.createUploadUrl before signing.
 export const claimUploadSlot = internalMutation({
   args: { clerkId: v.string() },
-  handler: async (ctx, { clerkId }) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerk_id", (q) => q.eq("clerkId", clerkId))
-      .unique();
+  handler: (ctx, { clerkId }) => claimSlot(ctx, clerkId, "lastResumeUploadAt", 30 * 1000),
+});
 
-    if (!user) {
-      throw new Error("User has not been synced yet");
-    }
-
-    const now = Date.now();
-    if (user.lastResumeUploadAt && now - user.lastResumeUploadAt < UPLOAD_COOLDOWN_MS) {
-      throw new Error("Please wait a few seconds before uploading again");
-    }
-
-    await ctx.db.patch(user._id, { lastResumeUploadAt: now });
-  },
+// Called by resumeStorage.findSkills before downloading and parsing the PDF.
+export const claimReadSlot = internalMutation({
+  args: { clerkId: v.string() },
+  handler: (ctx, { clerkId }) => claimSlot(ctx, clerkId, "lastResumeReadAt", 10 * 1000),
 });

@@ -28,6 +28,11 @@ export default defineSchema({
       v.number()
     ),
 
+    // Throttles reading a resume's text (see resumes.claimReadSlot).
+    lastResumeReadAt: v.optional(
+      v.number()
+    ),
+
     createdAt: v.number(),
   }).index(
     "by_clerk_id",

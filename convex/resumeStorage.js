@@ -9,8 +9,13 @@ import {
 } from "convex/values";
 
 import {
+  api,
   internal,
 } from "./_generated/api";
+
+import { extractText, getDocumentProxy } from "unpdf";
+
+import { detectSkills } from "./lib/skills.js";
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
@@ -159,6 +164,58 @@ export const createUploadUrl =
         uploadUrl,
         storageKey,
       };
+    },
+  });
+
+// A resume is short; this keeps a huge PDF from tying up the action.
+const RESUME_PAGES = Array.from({ length: 20 }, (_, i) => i + 1);
+
+// The text of the caller's saved resume, or null when there is none to read
+// (scanned pages, a damaged file or a password).
+async function readResumeText(ctx, identity) {
+  const resume = await ctx.runQuery(api.resumes.current);
+
+  if (!resume?.storageKey?.startsWith(`resumes/${identity.subject}/`)) {
+    throw new Error("Upload a resume first");
+  }
+
+  const { client, bucket } = getS3();
+  const file = await client.send(
+    new GetObjectCommand({ Bucket: bucket, Key: resume.storageKey })
+  );
+
+  if (file.ContentLength > MAX_RESUME_BYTES) {
+    throw new Error("Resume must be a PDF under 5 MB");
+  }
+
+  const bytes = await file.Body.transformToByteArray();
+
+  try {
+    const pdf = await getDocumentProxy(bytes);
+    const { text } = await extractText(pdf, { mergePages: true, pages: RESUME_PAGES });
+    return text.trim() || null;
+  } catch (error) {
+    console.error("Could not read resume PDF:", error);
+    return null;
+  }
+}
+
+// Skills Tugma recognises in the caller's resume. Nothing is saved: the person picks which to add.
+export const findSkills =
+  action({
+    args: {},
+
+    handler: async (ctx) => {
+      const identity = await ctx.auth.getUserIdentity();
+
+      if (!identity) {
+        throw new Error("Not authenticated");
+      }
+
+      await ctx.runMutation(internal.resumes.claimReadSlot, { clerkId: identity.subject });
+
+      const text = await readResumeText(ctx, identity);
+      return { readable: text !== null, skills: text ? detectSkills(text) : [] };
     },
   });
 

@@ -3,18 +3,19 @@ import { useProfile } from "../context/ProfileContext";
 import { getCareerReadiness } from "../utils/careerReadiness";
 import ResumeUploader from "../components/resume/ResumeUploader";
 import ResumeScore from "../components/resume/ResumeScore";
-import ExtractedSkills from "../components/resume/ExtractedSkills";
+import ResumeSkills from "../components/resume/ResumeSkills";
 import "./ResumePage.css";
 
 function ResumePage() {
   const { profile } = useProfile();
+  const closest = getCareerReadiness(profile)[0];
   return (
     <div className="resume-page">
       <header className="resume-page__header">
         <h1>Resume overview</h1>
         <p>
-          Review your current resume, detected skills and the information Tugma
-          uses for job matching.
+          Keep your resume here and use it to fill in the skills Tugma matches
+          you on.
         </p>
       </header>
       <div className="resume-page__layout">
@@ -44,8 +45,8 @@ function ResumePage() {
         <section className="resume-insight-card">
           <Sparkles size={20} strokeWidth={1.7} />
           <h2>
-            {profile.skills.length
-              ? `Your skills match ${getCareerReadiness(profile)[0].title} roles most closely.`
+            {closest.score > 0
+              ? `Your skills match ${closest.title} roles most closely.`
               : "Add skills to your profile to see which roles you match."}
           </h2>
           <p>
@@ -57,11 +58,12 @@ function ResumePage() {
           <ShieldCheck size={20} strokeWidth={1.7} />
           <h2>Application privacy</h2>
           <p>
-            Your resume is only attached to an application when you choose to
-            submit it.
+            Only you can open your resume in Tugma. It's never sent to
+            employers, so attach it yourself when you apply.
           </p>
         </section>
-        <ExtractedSkills />
+        {/* Starts over when a different resume is uploaded. */}
+        <ResumeSkills key={profile.resume?.updatedAt} />
       </div>
     </div>
   );

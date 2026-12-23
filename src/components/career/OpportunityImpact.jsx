@@ -16,6 +16,8 @@ function OpportunityImpact() {
   const jobs = useQuery(api.jobs.listOpen);
   const priorities = getPrioritySkills(profile).slice(0, 3);
 
+  if (priorities.length === 0) return null;
+
   return (
     <section className="opportunity-impact">
       <div className="opportunity-impact__heading"><div><TrendingUp size={18} strokeWidth={1.7}/><div><h2>Skills worth adding next</h2></div></div></div>
@@ -23,7 +25,7 @@ function OpportunityImpact() {
         {priorities.map((item) => (
           <div key={item.skill}>
             <strong>{item.skill}</strong>
-            <span>{jobs ? `Asked for in ${countOpenRoles(jobs, item.skill)} open roles` : "Checking open roles…"}</span>
+            <span>{jobs ? `In ${countOpenRoles(jobs, item.skill)} of the ${jobs.length} listings shown to you` : "Checking open roles…"}</span>
           </div>
         ))}
       </div>
