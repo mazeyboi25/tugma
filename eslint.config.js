@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['convex/**/*.js', 'tests/**/*.mjs'],
+    files: ['api/**/*.js', 'convex/**/*.js', 'tests/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 ])

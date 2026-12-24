@@ -47,8 +47,9 @@ Until this is done, the live site and local development share one Convex deploym
    npx convex import --prod ../tugma-backup.zip
    ```
 
-5. **Connect Vercel.** Add the key as `CONVEX_DEPLOY_KEY`, for Production only. Leave the other
-   variables alone.
+5. **Connect Vercel.** Add the key as `CONVEX_DEPLOY_KEY`, for Production only. Set
+   `VITE_CONVEX_URL` for Production to the new deployment's address too: previews of shared job
+   links read it.
 6. **Redeploy.** The build command in [vercel.json](vercel.json) sees the key, publishes the backend
    and points the site at it. From then on, merging to `main` updates both together.
 7. **Check** that listings appear and that an existing account still has its saved jobs. To go back,
@@ -66,8 +67,8 @@ free limits and update their job list daily, so pause it in the dashboard while 
 Clerk's test mode stops at 100 accounts, and its production mode doesn't accept `vercel.app`
 addresses. Accounts don't carry over, so ask anyone who has one to delete it in Settings first.
 
-1. **Domain.** Add it to the Vercel project and redirect the old address to it. Update the picture
-   address in [index.html](index.html).
+1. **Domain.** Add it to the Vercel project. Redirect the old addresses to it in
+   [vercel.json](vercel.json), and update the picture address in [index.html](index.html).
 2. **Clerk.** Create a production instance for the domain and add the DNS records it lists, which can
    take up to 48 hours. Then deploy its certificates and turn on the Convex integration. Keep "Allow
    users to delete their accounts" on: the button in Settings needs it. Google sign-in needs your own
