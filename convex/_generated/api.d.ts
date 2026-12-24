@@ -19,6 +19,7 @@ import type * as lib_improver from "../lib/improver.js";
 import type * as lib_jobSources from "../lib/jobSources.js";
 import type * as lib_jobView from "../lib/jobView.js";
 import type * as lib_limits from "../lib/limits.js";
+import type * as lib_matching from "../lib/matching.js";
 import type * as lib_skills from "../lib/skills.js";
 import type * as profiles from "../profiles.js";
 import type * as resumeImprover from "../resumeImprover.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   "lib/jobSources": typeof lib_jobSources;
   "lib/jobView": typeof lib_jobView;
   "lib/limits": typeof lib_limits;
+  "lib/matching": typeof lib_matching;
   "lib/skills": typeof lib_skills;
   profiles: typeof profiles;
   resumeImprover: typeof resumeImprover;
