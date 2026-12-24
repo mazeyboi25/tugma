@@ -27,7 +27,7 @@ test("settings only leave out jobs that say they don't fit", () => {
   assert.deepEqual(fits({ preferredLocation: "Metro Manila" }), ["Remote, no pay", "Remote, low pay", "Taguig", "No setup"]);
   assert.deepEqual(fits({ preferredLocation: "Makati City or BGC" }), ["Remote, no pay", "Remote, low pay", "Taguig", "No setup"]);
   assert.deepEqual(fits({ preferredLocation: "Cebu Philippines" }), ["Remote, no pay", "Remote, low pay", "Cebu"]);
-  for (const preferredLocation of ["Philippines", "Anywhere in the Philippines"]) assert.equal(fits({ preferredLocation }).length, 5);
+  for (const preferredLocation of ["Philippines", " Anywhere  in the Philippines ", "anywhere", ""]) assert.equal(fits({ preferredLocation }).length, 5);
   assert.deepEqual(fits({ minimumSalary: 30000 }), ["Remote, no pay", "Taguig", "No setup"]);
 });
 

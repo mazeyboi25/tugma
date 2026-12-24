@@ -107,6 +107,16 @@ test("reading a resume counts, whichever part of Tugma asks for it", async (t) =
   await assert.rejects(backend.run("resumeStorage:findSkills", {}, "ana"), /wait/);
 });
 
+test("replacing a resume keeps the old file's address, once", async () => {
+  const { backend } = await twoPeople();
+  const ana = (await backend.db.query("users").collect()).find((user) => user.clerkId === "ana");
+  const save = (storageKey) => backend.run("resumes:saveMetadata", { ...PDF, storageKey }, "ana");
+  await backend.db.insert("resumes", { userId: ana._id, ...PDF, storageKey: "resumes/ana/old.pdf", createdAt: 0, updatedAt: 0 });
+
+  for (const key of ["resumes/ana/new.pdf", "resumes/ana/old.pdf", "resumes/ana/new.pdf"]) await save(key);
+  assert.deepEqual((await backend.db.query("resumeFiles").collect()).map((file) => file.storageKey), ["resumes/ana/old.pdf", "resumes/ana/new.pdf"]);
+});
+
 test("the resume improver stops at the free trial's limit", async (t) => {
   const { backend } = await twoPeople();
   t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 0, 1) });

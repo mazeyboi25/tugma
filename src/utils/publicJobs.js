@@ -132,8 +132,8 @@ export function findJobs(jobs, { query = "", field = "", setup = "" } = {}, now 
 // The jobs that fit someone's choices in Settings. What a listing leaves out never counts against it.
 export function fitSettings(jobs, { workSetup, preferredLocation, minimumSalary }) {
   // "Makati or Cebu" means either; "Anywhere in the Philippines" means no preference.
-  const places = preferredLocation.split(/[,/;&]|\bor\b|\band\b/i)
-    .filter((place) => !/^\s*(?:anywhere)?\s*(?:in)?\s*(?:the)?\s*(?:philippines)?\s*$/i.test(place));
+  const places = preferredLocation.replace(/\s+/g, " ").split(/[,/;&]|\bor\b|\band\b/i)
+    .filter((place) => !/^(?:anywhere)?(?: ?in)?(?: ?the)?(?: ?philippines)?$/i.test(place.trim()));
   const nearby = new Set((places.length ? places : [""]).flatMap((query) => findJobs(jobs, { query })));
   return jobs.filter((job) =>
     (!workSetup || job.setup === "Not specified" || workSetup.includes(job.setup)) &&

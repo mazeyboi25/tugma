@@ -134,6 +134,16 @@ export const saveMetadata =
         Date.now();
 
       if (existing) {
+        // Keep the old file's address until the account goes, in case the browser never deletes it.
+        const { storageKey } = existing;
+        const files = await ctx.db
+          .query("resumeFiles")
+          .withIndex("by_user_id", (q) => q.eq("userId", user._id))
+          .collect();
+        if (storageKey && storageKey !== args.storageKey && !files.some((file) => file.storageKey === storageKey)) {
+          await ctx.db.insert("resumeFiles", { userId: user._id, storageKey });
+        }
+
         await ctx.db.patch(
           existing._id,
           {
