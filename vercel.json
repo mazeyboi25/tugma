@@ -2,9 +2,9 @@
   "buildCommand": "if [ \"$VERCEL_ENV\" = production ] && [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name VITE_CONVEX_URL; else npm run build; fi",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "tugma-theta\\.vercel\\.app" }],
-      "destination": "https://tugmaph.vercel.app/:path*",
+      "destination": "https://tugmaph.vercel.app/$1",
       "permanent": false
     }
   ],
