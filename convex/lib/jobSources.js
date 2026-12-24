@@ -27,6 +27,7 @@ const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }
 // Descriptions arrive as HTML. Store plain text so the app never renders third-party HTML.
 export function htmlToText(html) {
   return (html ?? "")
+    .replace(/\r/g, "")
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<li[^>]*>/gi, "\n• ")
@@ -44,6 +45,7 @@ export function htmlToText(html) {
     .replace(/ *\n */g, "\n")
     .replace(/•\s+(?=[^•\s])/g, "• ") // <li><p>text</p></li> would leave the bullet on its own line
     .replace(/\n{3,}/g, "\n\n")
+    .replace(/^(• .*)\n\n(?=• )/gm, "$1\n") // lists read as one block
     .trim();
 }
 
@@ -85,14 +87,31 @@ function remoteLocation(countries) {
   return `Remote · ${list[0]} + ${list.length - 1} more`;
 }
 
+// A regional listing that then asks people to live somewhere else in the region.
+const ELSEWHERE = "(?:Singapore|Hong Kong|Japan|South Korea|China|Taiwan|Malaysia|Indonesia|Thailand|Vietnam|India|Australia|New Zealand)";
+const LIVE_ELSEWHERE = new RegExp(
+  String.raw`\b(?:(?:must be|to be|being|home-?)\s?based in|reside in|relocat(?:e|ion) to) ${ELSEWHERE}\b(?![^.\n]*Philippines)`,
+  "i"
+);
+
 const MAX_DESCRIPTION = 20000;
 
+// The database takes any text, but these become a card's title and its links.
+const isWebAddress = (url) => /^https?:\/\//i.test(url);
+
 function finish(job) {
-  const description = job.description.slice(0, MAX_DESCRIPTION);
+  if (!job.title || !isWebAddress(job.applyUrl) || !isWebAddress(job.sourceUrl)) return null;
+
+  // Cutting an emoji in half leaves text the database refuses.
+  const description = job.description.slice(0, MAX_DESCRIPTION).replace(/[\ud800-\udbff]$/, "");
+  if (!/Philippines|Worldwide/.test(job.location) && LIVE_ELSEWHERE.test(`${job.title}\n${description}`)) return null;
+
   return {
     ...job,
     description,
     skills: detectJobSkills(`${job.title}\n${job.tags.join("\n")}`, description),
+    // Search doesn't read descriptions, but people do look for these hours.
+    tags: /\b(?:night|graveyard)[ -]?shifts?\b/i.test(description) ? [...job.tags, "Night shift"] : job.tags,
   };
 }
 
@@ -114,8 +133,8 @@ export function normalizeHimalayas(raw) {
     // Terms: apply button must use applicationLink unchanged; credit links to the job on Himalayas.
     applyUrl: raw.applicationLink,
     sourceUrl: raw.guid,
-    postedAt: (raw.pubDate ?? 0) * 1000,
-    expiresAt: raw.expiryDate ? raw.expiryDate * 1000 : undefined,
+    postedAt: (Number(raw.pubDate) || 0) * 1000,
+    expiresAt: Number(raw.expiryDate) * 1000 || undefined,
   });
 }
 

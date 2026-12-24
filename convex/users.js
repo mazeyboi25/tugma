@@ -1,4 +1,9 @@
 import {
+  v,
+} from "convex/values";
+
+import {
+  internalMutation,
   mutation,
   query,
 } from "./_generated/server";
@@ -31,22 +36,24 @@ export const ensureCurrentUser =
           .unique();
 
       if (existing) {
-        await ctx.db.patch(
-          existing._id,
-          {
-            name:
-              identity.name ??
-              existing.name,
+        const latest = {
+          name:
+            identity.name ??
+            existing.name,
 
-            email:
-              identity.email ??
-              existing.email,
+          email:
+            identity.email ??
+            existing.email,
 
-            imageUrl:
-              identity.pictureUrl ??
-              existing.imageUrl,
-          }
-        );
+          imageUrl:
+            identity.pictureUrl ??
+            existing.imageUrl,
+        };
+
+        // Saving an unchanged row would re-run every query this person has open.
+        if (Object.keys(latest).some((key) => latest[key] !== existing[key])) {
+          await ctx.db.patch(existing._id, latest);
+        }
 
         return existing._id;
       }
@@ -99,5 +106,34 @@ export const current =
             )
         )
         .unique();
+    },
+  });
+
+// Every table with a person's own data. tests/backendAccounts.test.mjs fails if one is missing.
+const PERSONAL_TABLES = [
+  "profiles", "applications", "savedJobs", "projects", "certificates", "evidenceLinks", "resumeFiles", "resumes",
+];
+
+// Called by resumeStorage.deleteAccountData once the resume files are gone.
+export const deleteData =
+  internalMutation({
+    args: { clerkId: v.string() },
+
+    handler: async (ctx, { clerkId }) => {
+      const user = await ctx.db
+        .query("users")
+        .withIndex("by_clerk_id", (q) => q.eq("clerkId", clerkId))
+        .unique();
+      if (!user) return;
+
+      for (const table of PERSONAL_TABLES) {
+        const rows = await ctx.db
+          .query(table)
+          .withIndex("by_user_id", (q) => q.eq("userId", user._id))
+          .collect();
+        for (const row of rows) await ctx.db.delete(row._id);
+      }
+
+      await ctx.db.delete(user._id);
     },
   });

@@ -7,7 +7,7 @@ const CLOSEST = 5;
 
 function CareerFocusTabs({ tracks }) {
   const [showAll, setShowAll] = useState(false);
-  const [activeId, setActiveId] = useState(tracks[0]?.id ?? "");
+  const [activeId, setActiveId] = useState(null); // null follows the first track, which changes once the profile loads
 
   const activeTrack = useMemo(
     () => tracks.find((track) => track.id === activeId) ?? tracks[0],
@@ -30,7 +30,7 @@ function CareerFocusTabs({ tracks }) {
             onClick={() => setActiveId(track.id)}
           >
             <span>{track.title}</span>
-            <small>{track.score}% ready</small>
+            <small>{track.matched.length} of {track.matched.length + track.missing.length} skills</small>
           </button>
         ))}
         </div>
@@ -53,7 +53,7 @@ function CareerFocusTabs({ tracks }) {
           <div>
             <h3>{activeTrack.title}</h3>
           </div>
-          <strong>{activeTrack.score}%</strong>
+          <strong>{activeTrack.matched.length} of {activeTrack.matched.length + activeTrack.missing.length}</strong>
         </div>
 
         <p>{activeTrack.description}</p>

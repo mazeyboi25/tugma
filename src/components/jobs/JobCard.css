@@ -1,6 +1,7 @@
 .job-card {
     position: relative;
 
+    height: 100%;
     min-height: 285px;
 
     display: flex;
@@ -78,35 +79,6 @@
     font-size: var(--text-xs);
 }
 
-.job-card__save {
-    width: 34px;
-    height: 34px;
-
-    display: grid;
-    place-items: center;
-
-    color: var(--color-text-muted);
-    background: transparent;
-
-    border-radius: 10px;
-
-    cursor: pointer;
-
-    transition:
-        color 150ms ease,
-        background 150ms ease,
-        transform 150ms ease;
-}
-
-.job-card__save:hover {
-    color: var(--color-primary-dark);
-    background: var(--color-primary-faint);
-}
-
-.job-card__save:active {
-    transform: scale(0.92);
-}
-
 .job-card__heading {
     margin-top: 22px;
 
@@ -116,14 +88,53 @@
     gap: 15px;
 }
 
-.job-card__heading h3 {
-    max-width: 215px;
+.job-card__heading > div:first-child {
+    min-width: 0;
+}
 
+.job-card__heading h3 {
     color: var(--color-text);
 
     font-size: 17px;
     line-height: 1.28;
     font-weight: 700;
+}
+
+/* Clicking anywhere on the card opens the job; the save button and source link sit above. */
+.job-card__open {
+    padding: 0;
+
+    color: inherit;
+    background: none;
+
+    cursor: pointer;
+
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+}
+
+.job-card__open::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+}
+
+.job-card__open:focus-visible {
+    outline: none;
+}
+
+.job-card:has(.job-card__open:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.job-card__source {
+    position: relative;
+    z-index: 1;
 }
 
 .job-card__meta {
@@ -143,6 +154,23 @@
     font-size: var(--text-xs);
 }
 
+.job-card__reason {
+    margin-top: 10px;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    color: var(--color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.job-card__reason svg {
+    flex-shrink: 0;
+}
+
 .job-card__salary {
     margin-top: 17px;
 
@@ -152,7 +180,7 @@
 }
 
 .job-card__skills {
-    margin-top: 14px;
+    margin: 14px 0 17px;
 
     display: flex;
     flex-wrap: wrap;
@@ -187,22 +215,15 @@
     font-size: var(--text-xs);
 }
 
-.job-card__footer button {
+.job-card__footer .job-card__view {
     display: inline-flex;
     align-items: center;
     gap: 5px;
 
     color: var(--color-primary-dark);
-    background: transparent;
-
-    cursor: pointer;
 
     font-size: var(--text-sm);
     font-weight: 700;
-}
-
-.job-card__footer button:hover {
-    color: var(--color-primary);
 }
 
 .job-card__logo {

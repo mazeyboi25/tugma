@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { splitList } from "../convex/lib/limits.js";
 import {
   formatEducationYears,
   getProfileChanges,
@@ -53,6 +54,12 @@ test("target roles are capped", () => {
   assert.equal(check("Virtual Assistant"), undefined);
   assert.match(check("x".repeat(81)), /80 characters/);
   assert.match(check(Array.from({ length: 51 }, (_, i) => `Role ${i}`).join("\n")), /50 roles/);
+});
+
+test("a typed list splits at commas, but not inside brackets, and never repeats", () => {
+  assert.deepEqual(splitList(" Excel, data entry;Excel\nMS Office (Word, PowerPoint), "), ["Excel", "data entry", "MS Office (Word, PowerPoint)"]);
+  assert.deepEqual(splitList("excel, Canva", ["Excel"]), ["Excel", "Canva"]);
+  assert.deepEqual(splitList(" , "), []);
 });
 
 test("education years read naturally", () => {

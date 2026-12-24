@@ -9,22 +9,22 @@ function CareerPage() {
   const { profile } = useProfile();
   const tracks = getCareerReadiness(profile);
   const strongest = tracks[0];
-  const hasFit = strongest.score > 0;
+  const hasFit = strongest.wanted || strongest.score > 0;
 
   return (
     <div className="career-page">
       <header className="career-page__header">
-        <h1>Career readiness</h1>
-        <p>Compare your current skills with each target role and see the gaps that affect your matches.</p>
+        <h1>Career plan</h1>
+        <p>See how your skills line up with common roles, and what to learn next.</p>
       </header>
 
       <section className="career-hero">
         <div className="career-hero__icon"><Route size={22} strokeWidth={1.7}/></div>
         <div className="career-hero__copy">
-          <h2>{hasFit ? `Best fit: ${strongest.title}` : "No close fit yet"}</h2>
+          <h2>{hasFit ? `${strongest.wanted ? "Your goal" : "Best fit"}: ${strongest.title}` : "No close fit yet"}</h2>
           <p>{hasFit ? strongest.description : "Add the skills you have on your Profile page and Tugma will compare them with each role."}</p>
         </div>
-        {hasFit && <div className="career-hero__score"><strong>{strongest.score}%</strong><span>ready</span></div>}
+        {hasFit && <div className="career-hero__score"><strong>{strongest.matched.length} of {strongest.matched.length + strongest.missing.length}</strong><span>skills</span></div>}
       </section>
 
       <section className="career-tracks">

@@ -5,12 +5,12 @@ import { internal } from "./_generated/api";
 const crons = cronJobs();
 
 // Himalayas asks integrators to re-read the feed daily and drop closed jobs; its feed is
-// CDN-cached for hours, so syncing more often mostly costs database bandwidth.
-crons.interval(
+// CDN-cached for hours, so syncing more often mostly costs database bandwidth. 19:00 UTC is
+// 3 in the morning in the Philippines, when few people have the list open.
+crons.daily(
   "sync job listings",
-  { hours: 24 },
-  internal.jobSync.syncAll,
-  {}
+  { hourUTC: 19, minuteUTC: 0 },
+  internal.jobSync.syncAll
 );
 
 export default crons;

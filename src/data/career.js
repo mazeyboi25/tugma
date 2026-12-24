@@ -4,8 +4,8 @@ export const careerTracks = [
     id: "customer-support",
     title: "Customer Support Representative",
     description: "Help customers by phone, chat and email, and keep their records up to date.",
-    coreSkills: ["Customer service", "Customer support", "CRM"],
-    growthSkills: ["Zendesk", "Chat support", "Technical support"],
+    coreSkills: ["Customer service", "CRM", "Chat support"],
+    growthSkills: ["Zendesk", "Technical support"],
   },
   {
     id: "virtual-assistant",

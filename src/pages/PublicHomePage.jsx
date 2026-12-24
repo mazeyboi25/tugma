@@ -7,7 +7,7 @@ import { api } from "../../convex/_generated/api";
 import CompanyLogo from "../components/jobs/CompanyLogo";
 import LoadingText from "../components/layout/LoadingText";
 import { formatPosted } from "../utils/formatPosted";
-import { findJobs, JOB_FIELDS } from "../utils/publicJobs";
+import { findJobs, JOB_FIELDS, JOB_SETUPS } from "../utils/publicJobs";
 
 const PAGE_SIZE = 20;
 
@@ -39,8 +39,7 @@ function JobRow({ job, onFollow }) {
 
 function PublicHomePage({ onFollow }) {
   const listed = useQuery(api.jobs.listPublic);
-  const [query, setQuery] = useState("");
-  const [field, setField] = useState("");
+  const [filters, setFilters] = useState({ query: "", field: "", setup: "" });
   const [shown, setShown] = useState(PAGE_SIZE);
   const resultsRef = useRef(null);
   const listRef = useRef(null);
@@ -51,12 +50,11 @@ function PublicHomePage({ onFollow }) {
   }, [shown]);
 
   const jobs = listed ?? [];
-  const results = findJobs(jobs, { query, field });
+  const results = findJobs(jobs, filters);
   const fields = JOB_FIELDS.filter(({ label }) => findJobs(jobs, { field: label }).length > 0);
 
-  function search(nextQuery, nextField) {
-    setQuery(nextQuery);
-    setField(nextField);
+  function search(changes) {
+    setFilters({ ...filters, ...changes });
     setShown(PAGE_SIZE);
   }
 
@@ -65,8 +63,8 @@ function PublicHomePage({ onFollow }) {
     resultsRef.current.focus();
   }
 
-  function handleClear() {
-    search("", "");
+  function startOver(setup) {
+    search({ query: "", field: "", setup });
     resultsRef.current.focus();
   }
 
@@ -83,8 +81,8 @@ function PublicHomePage({ onFollow }) {
               type="search"
               aria-label="Search jobs"
               placeholder="Job title, skill or city"
-              value={query}
-              onChange={(event) => search(event.target.value, field)}
+              value={filters.query}
+              onChange={(event) => search({ query: event.target.value })}
             />
             <button className="public-button" type="submit">Search</button>
           </form>
@@ -97,8 +95,8 @@ function PublicHomePage({ onFollow }) {
             <button
               key={label}
               type="button"
-              aria-pressed={field === label}
-              onClick={() => search(query, label)}
+              aria-pressed={filters.field === label}
+              onClick={() => search({ field: label })}
             >
               {label || "All fields"}
             </button>
@@ -107,12 +105,18 @@ function PublicHomePage({ onFollow }) {
 
         <section className="public-results" aria-busy={listed === undefined}>
           <div className="public-results__heading">
-            <h2 ref={resultsRef} tabIndex={-1}>{field || "Newest jobs"}</h2>
-            <p role="status">
-              {listed === undefined
-                ? <LoadingText>Loading jobs…</LoadingText>
-                : `${results.length} ${results.length === 1 ? "job" : "jobs"}${results.length > 1 ? ", newest first" : ""}`}
-            </p>
+            <div>
+              <h2 ref={resultsRef} tabIndex={-1}>{filters.query.trim() ? "Search results" : filters.field || "Newest jobs"}</h2>
+              <p role="status">
+                {listed === undefined
+                  ? <LoadingText>Loading jobs…</LoadingText>
+                  : `${results.length} ${results.length === 1 ? "job" : "jobs"}${results.length > 1 && !filters.query.trim() ? ", newest first" : ""}`}
+              </p>
+            </div>
+            <select aria-label="Work setup" value={filters.setup} onChange={(event) => search({ setup: event.target.value })}>
+              <option value="">Any setup</option>
+              {JOB_SETUPS.map((setup) => <option key={setup}>{setup}</option>)}
+            </select>
           </div>
 
           {results.length > 0 && (
@@ -143,10 +147,9 @@ function PublicHomePage({ onFollow }) {
               ) : (
                 <>
                   <h3>No jobs match your search</h3>
-                  <p>Try a shorter job title, or look in all fields.</p>
-                  <button className="public-button public-button--outline" type="button" onClick={handleClear}>
-                    Clear search
-                  </button>
+                  <p>Most jobs here are remote or office work for now. Try a shorter job title, or look through these.</p>
+                  <button className="public-button" type="button" onClick={() => startOver("Remote")}>See remote jobs</button>
+                  <button className="public-button public-button--outline" type="button" onClick={() => startOver("")}>See all jobs</button>
                 </>
               )}
             </div>

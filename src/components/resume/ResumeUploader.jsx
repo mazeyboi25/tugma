@@ -42,9 +42,10 @@ function ResumeUploader() {
       return;
     }
 
+    // Some phones don't say what kind of file it is.
     if (
-      file.type !==
-      "application/pdf"
+      file.type !== "application/pdf" &&
+      !/\.pdf$/i.test(file.name)
     ) {
       setError(
         "Please choose a PDF file."
@@ -76,7 +77,7 @@ function ResumeUploader() {
     try {
       await replaceResume(file);
     } catch {
-      setError("Your resume wasn't uploaded. Wait half a minute and try again.");
+      setError("Your resume wasn't uploaded. Wait half a minute and try again. You can upload ten times a day.");
     } finally {
       setUploading(false);
     }
@@ -85,22 +86,30 @@ function ResumeUploader() {
   async function handleViewResume() {
     setError("");
 
-    const downloadUrl =
-      await getResumeDownloadUrl();
+    // Opened during the tap: phones block a tab that opens after waiting for the link.
+    const tab =
+      window.open("", "_blank");
 
-    if (!downloadUrl) {
-      setError(
-        "No resume is available."
-      );
-
-      return;
+    if (tab) {
+      tab.opener = null;
     }
 
-    window.open(
-      downloadUrl,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    try {
+      (tab ?? window).location.assign(
+        await getResumeDownloadUrl()
+      );
+    } catch (error) {
+      console.error(
+        "Failed to open resume:",
+        error
+      );
+
+      tab?.close();
+
+      setError(
+        "Your resume couldn't be opened just now. Please try again."
+      );
+    }
   }
 
   return (

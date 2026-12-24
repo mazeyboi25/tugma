@@ -21,6 +21,15 @@ test("the closest track comes first and loose spellings count", () => {
   assert.equal(best.score, 85);
 });
 
+test("a job the person wants comes before a closer fit", () => {
+  const profile = { skills: ["Customer service", "CRM"], preferences: { roles: ["Bookkeeper", "VA"] } };
+  const [first, second, third] = getCareerReadiness(profile);
+  assert.deepEqual([first.id, second.id].sort(), ["bookkeeper", "virtual-assistant"]);
+  assert.ok(first.wanted && second.wanted && !third.wanted);
+  assert.equal(third.id, "customer-support");
+  assert.deepEqual(getPrioritySkills(profile), first.missing);
+});
+
 test("no matching skills means no score and no suggestions", () => {
   for (const skills of [[], ["Welding"]]) {
     assert.equal(getCareerReadiness({ skills })[0].score, 0);

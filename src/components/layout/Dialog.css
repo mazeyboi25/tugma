@@ -1,0 +1,27 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+
+  background: rgba(24, 34, 31, 0.18);
+
+  backdrop-filter: blur(2px);
+}
+
+/* Undoes the browser's centred box. Each panel's own class sets its place and size. */
+:where(.dialog) {
+  inset: auto;
+
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+
+  margin: 0;
+
+  color: inherit;
+
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop { background: none; }

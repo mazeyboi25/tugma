@@ -7,6 +7,7 @@ import {
 } from "./_generated/server";
 
 import {
+  findDescription,
   getProfileSkills,
   toJobView,
 } from "./lib/jobView";
@@ -19,6 +20,9 @@ import {
 function isLive(job, now) {
   return !job.expiresAt || job.expiresAt > now;
 }
+
+// Pages opened before descriptions moved to their own table expect one here.
+const RELOAD = "Reload the page to see this description.";
 
 // shortcut: scores the newest stored jobs in one query; move to a search index or precomputed matches once the cache holds thousands.
 const JOBS_CONSIDERED = 700;
@@ -45,7 +49,7 @@ async function getCurrentUserOrNull(ctx) {
     .unique();
 }
 
-// Current listings from the job sources, best match first for the signed-in candidate.
+// Only for pages opened before signed-in screens moved to listPublic. Delete it one release later.
 export const listOpen =
   query({
     args: {},
@@ -54,10 +58,12 @@ export const listOpen =
       const user =
         await getCurrentUserOrNull(ctx);
 
+      if (!user) {
+        return [];
+      }
+
       const profileSkills =
-        user
-          ? await getProfileSkills(ctx, user._id)
-          : [];
+        await getProfileSkills(ctx, user._id);
 
       const jobs =
         await ctx.db
@@ -73,7 +79,7 @@ export const listOpen =
       return dedupeJobs(
         jobs.filter((job) => isLive(job, now))
       )
-        .map((job) => toJobView(job, profileSkills))
+        .map((job) => ({ ...toJobView(job, profileSkills), description: job.description ?? RELOAD }))
         .sort(
           (a, b) =>
             b.match - a.match ||
@@ -84,8 +90,9 @@ export const listOpen =
     },
   });
 
-// The public job list. No sign-in check or clock here, so Convex can serve every visitor the
-// same cached copy; the page hides expired jobs using expiresAt.
+// The job list, for visitors and signed-in people alike. No sign-in check or clock here, so
+// Convex can serve everyone the same cached copy; the page hides expired jobs using expiresAt
+// and works out matches itself.
 export const listPublic =
   query({
     args: {},
@@ -111,9 +118,11 @@ export const listPublic =
           companyInitials: view.companyInitials,
           companyLogo: view.companyLogo,
           location: view.location,
+          setup: view.setup,
           type: view.type,
           salary: view.salary,
           hasSalary: view.hasSalary,
+          monthlyPesos: view.monthlyPesos,
           tags: view.tags,
           skills: view.skills,
           postedAt: view.postedAt,
@@ -123,7 +132,7 @@ export const listPublic =
     },
   });
 
-// One job by the id in its address, or null when the id is wrong or the listing is gone.
+// One job with its description, or null when the id is wrong or the listing is gone.
 export const get =
   query({
     args: {
@@ -144,12 +153,19 @@ export const get =
       const user =
         await getCurrentUserOrNull(ctx);
 
-      return toJobView(
-        job,
-        user
-          ? await getProfileSkills(ctx, user._id)
-          : []
-      );
+      return {
+        ...toJobView(
+          job,
+          user
+            ? await getProfileSkills(ctx, user._id)
+            : []
+        ),
+
+        description:
+          (await findDescription(ctx, jobId))?.text ??
+          job.description ??
+          "",
+      };
     },
   });
 
@@ -192,9 +208,12 @@ export const listSaved =
           jobId && (await ctx.db.get(jobId));
 
         if (job && isLive(job, Date.now())) {
-          views.push(
-            toJobView(job, profileSkills)
-          );
+          views.push({
+            ...toJobView(job, profileSkills),
+
+            // Like listOpen: only for pages opened before the update.
+            description: job.description ?? RELOAD,
+          });
         }
       }
 

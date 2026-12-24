@@ -15,16 +15,12 @@ import {
   api,
 } from "../../convex/_generated/api";
 
+import {
+  LIMITS,
+} from "../../convex/lib/limits.js";
+
 const ProfileContext =
   createContext(null);
-
-// Defaults for the preference controls in Settings. They are shown as the current choice
-// but never saved until the user changes one.
-const DEFAULT_PREFERENCES = {
-  workSetup: "Hybrid or Remote",
-  minimumSalary: 30000,
-  preferredLocation: "Philippines",
-};
 
 export function ProfileProvider({
   children,
@@ -68,12 +64,12 @@ export function ProfileProvider({
       api.profiles.updateCurrentProfile
     );
 
-  const addSkillMutation =
+  const addSkill =
     useMutation(
       api.profiles.addSkill
     );
 
-  const removeSkillMutation =
+  const removeSkill =
     useMutation(
       api.profiles.removeSkill
     );
@@ -99,9 +95,9 @@ export function ProfileProvider({
 
       preferences: {
         roles: convexProfile?.targetRoles ?? [],
-        workSetup: convexProfile?.workSetup ?? DEFAULT_PREFERENCES.workSetup,
-        minimumSalary: convexProfile?.minimumSalary ?? DEFAULT_PREFERENCES.minimumSalary,
-        preferredLocation: convexProfile?.preferredLocation ?? DEFAULT_PREFERENCES.preferredLocation,
+        workSetup: convexProfile?.workSetup ?? "",
+        minimumSalary: convexProfile?.minimumSalary ?? 0,
+        preferredLocation: convexProfile?.preferredLocation ?? "",
       },
 
       resume: convexResume
@@ -121,50 +117,6 @@ export function ProfileProvider({
       convexUser,
       convexResume,
     ]);
-
-  // Each edit sends only the fields it changes; the server applies it atomically.
-  const runProfileMutation =
-    useCallback(
-      async (mutate, args) => {
-        try {
-          await mutate(args);
-        } catch (error) {
-          console.error("Failed to save profile:", error);
-        }
-      },
-      []
-    );
-
-  const addSkill =
-    useCallback(
-      (skill) => {
-        const cleaned = skill.trim();
-        if (!cleaned) return;
-        void runProfileMutation(addSkillMutation, { skill: cleaned });
-      },
-      [runProfileMutation, addSkillMutation]
-    );
-
-  const removeSkill =
-    useCallback(
-      (skill) => {
-        void runProfileMutation(removeSkillMutation, { skill });
-      },
-      [runProfileMutation, removeSkillMutation]
-    );
-
-  const updatePreferences =
-    useCallback(
-      (next) => {
-        const args = {};
-        if (next.roles !== undefined) args.targetRoles = next.roles;
-        if (next.workSetup !== undefined) args.workSetup = next.workSetup;
-        if (next.minimumSalary !== undefined) args.minimumSalary = Number(next.minimumSalary);
-        if (next.preferredLocation !== undefined) args.preferredLocation = next.preferredLocation;
-        void runProfileMutation(updateCurrentProfile, args);
-      },
-      [runProfileMutation, updateCurrentProfile]
-    );
 
   const replaceResume =
   useCallback(
@@ -186,7 +138,6 @@ export function ProfileProvider({
               file.name,
 
             mimeType:
-              file.type ||
               "application/pdf",
 
             sizeBytes:
@@ -220,13 +171,12 @@ export function ProfileProvider({
 
         await saveResumeMetadata({
           fileName:
-            file.name,
+            file.name.slice(-LIMITS.short),
 
           sizeBytes:
             file.size,
 
           mimeType:
-            file.type ||
             "application/pdf",
 
           storageKey,
@@ -268,30 +218,15 @@ export function ProfileProvider({
   const getResumeDownloadUrl =
     useCallback(
       async () => {
-        if (
-          !convexResume?.storageKey
-        ) {
-          return null;
-        }
+        const {
+          downloadUrl,
+        } =
+          await createResumeDownloadUrl({
+            storageKey:
+              convexResume.storageKey,
+          });
 
-        try {
-          const {
-            downloadUrl,
-          } =
-            await createResumeDownloadUrl({
-              storageKey:
-                convexResume.storageKey,
-            });
-
-          return downloadUrl;
-        } catch (error) {
-          console.error(
-            "Failed to get resume download URL:",
-            error
-          );
-
-          return null;
-        }
+        return downloadUrl;
       },
       [
         convexResume,
@@ -304,14 +239,12 @@ export function ProfileProvider({
       () => ({
         profile,
 
+        // All of these reject on failure, so the page can keep the text and show an error.
         addSkill,
 
         removeSkill,
 
-        // Rejects on failure, so the form can keep the text and show an error.
         updateProfile: updateCurrentProfile,
-
-        updatePreferences,
 
         replaceResume,
 
@@ -330,7 +263,6 @@ export function ProfileProvider({
         addSkill,
         removeSkill,
         updateCurrentProfile,
-        updatePreferences,
         replaceResume,
         getResumeDownloadUrl,
         convexProfile,

@@ -1,4 +1,4 @@
-.resume-improver { grid-column: 1 / -1; padding: 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
+.resume-improver { padding: 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
 .resume-improver h2 { color: var(--color-text); font-size: 15px; }
 .resume-improver h3 { color: var(--color-text); font-size: var(--text-sm); }
 .resume-improver p, .resume-improver ul { max-width: 620px; margin-top: 6px; color: var(--color-text-soft); font-size: var(--text-sm); line-height: 1.55; overflow-wrap: anywhere; }

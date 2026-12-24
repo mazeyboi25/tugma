@@ -1,16 +1,20 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ClerkFailed } from "@clerk/react";
 import { useConvexAuth } from "convex/react";
 
 import PublicSite from "../../pages/PublicSite";
 import { readStoredValue, writeStoredValue } from "../../utils/localStorage";
 import TugmaLogo from "../brand/TugmaLogo";
-import UserSync from "./UserSync";
 import "./AuthGate.css";
 
 const SIGNED_IN_KEY = "tugma.signedIn";
 
-function AuthGate({ children }) {
+// Visitors never download the signed-in screens. Someone signed in last time gets them right away.
+const loadApp = () => import("../../App");
+const App = lazy(loadApp);
+if (readStoredValue(SIGNED_IN_KEY, false)) loadApp().catch(() => {}); // lazy() reports it
+
+function AuthGate() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   // Whether this browser was signed in last time. Only decides what shows while sign-in loads.
   const [wasSignedIn] = useState(() => readStoredValue(SIGNED_IN_KEY, false));
@@ -21,10 +25,9 @@ function AuthGate({ children }) {
 
   if (isAuthenticated) {
     return (
-      <>
-        <UserSync />
-        {children}
-      </>
+      <Suspense fallback={<div className="auth-screen" aria-busy="true"><TugmaLogo /></div>}>
+        <App />
+      </Suspense>
     );
   }
 

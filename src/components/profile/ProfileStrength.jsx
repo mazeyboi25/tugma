@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { motion } from "motion/react";
 import { useProfile } from "../../context/ProfileContext";
 import "./ProfileStrength.css";
@@ -8,8 +8,8 @@ function ProfileStrength() {
   const checks = [
     { label: "Basic information", complete: Boolean(profile.name && profile.email && profile.location) },
     { label: "Professional summary", complete: profile.about.length >= 40 },
-    { label: "Skills", complete: profile.skills.length >= 5 },
-    { label: "Career preferences", complete: profile.preferences.roles.length > 0 },
+    { label: "Five or more skills", complete: profile.skills.length >= 5 },
+    { label: "Jobs you want", complete: profile.preferences.roles.length > 0 },
     { label: "Resume", complete: Boolean(profile.resume) },
   ];
   const completed = checks.filter((item) => item.complete).length;
@@ -17,10 +17,10 @@ function ProfileStrength() {
 
   return (
     <section className="profile-strength">
-      <div className="profile-strength__top"><div><h2>Profile strength</h2></div><strong>{score}%</strong></div>
+      <div className="profile-strength__top"><div><h2>Profile completeness</h2></div><strong>{score}%</strong></div>
       <div className="profile-strength__track"><motion.div initial={{ width: 0 }} animate={{ width: `${score}%` }} transition={{ duration: .7 }} /></div>
       <div className="profile-strength__checks">
-        {checks.map((item)=><div key={item.label} className={item.complete ? "profile-strength__check profile-strength__check--done" : "profile-strength__check"}><CheckCircle2 size={14} strokeWidth={1.7}/>{item.label}</div>)}
+        {checks.map((item)=><div key={item.label} className={item.complete ? "profile-strength__check profile-strength__check--done" : "profile-strength__check"}>{item.complete ? <CheckCircle2 size={14} strokeWidth={1.7} aria-label="Done:"/> : <Circle size={14} strokeWidth={1.7} aria-label="To do:"/>}{item.label}</div>)}
       </div>
     </section>
   );

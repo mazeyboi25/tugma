@@ -7,6 +7,7 @@ import { api } from "../../convex/_generated/api";
 import CompanyLogo from "../components/jobs/CompanyLogo";
 import LoadingText from "../components/layout/LoadingText";
 import { formatPosted } from "../utils/formatPosted";
+import { locationWarning } from "../utils/publicJobs";
 
 function PublicJobPage({ jobId, onBack }) {
   const job = useQuery(api.jobs.get, { id: jobId });
@@ -36,7 +37,7 @@ function PublicJobPage({ jobId, onBack }) {
         ) : (
           <>
             <h1 ref={headingRef} tabIndex={-1}>This job is no longer listed</h1>
-            <p>It may have closed, or the link may be wrong.</p>
+            <p>It has probably closed. New jobs are added every day.</p>
           </>
         )}
       </div>
@@ -59,11 +60,7 @@ function PublicJobPage({ jobId, onBack }) {
         <p className="public-job__facts">
           {job.location} · {job.type} · {job.salary} · Posted {formatPosted(job.postedAt)}
         </p>
-        {!/Philippines|Worldwide/.test(job.location) && (
-          <p className="public-job__facts">
-            This listing doesn't name the Philippines. Check its location rules before you apply.
-          </p>
-        )}
+        {locationWarning(job) && <p className="public-job__facts">{locationWarning(job)}</p>}
 
         {job.skills.length > 0 && (
           <section>

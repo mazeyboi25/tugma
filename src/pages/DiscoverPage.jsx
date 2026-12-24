@@ -1,32 +1,32 @@
 import {
   useEffect,
-  useMemo,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 
 import {
   Search,
-  SlidersHorizontal,
 } from "lucide-react";
 
 import JobCard from "../components/jobs/JobCard";
 import JobDetailDrawer from "../components/jobs/JobDetailDrawer";
-
-import {
-  useSavedJobs,
-} from "../context/SavedJobsContext";
+import LoadingText from "../components/layout/LoadingText";
 
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
 import { jobIdFromPath, PAGE_PATHS } from "../utils/pages";
-import { searchable } from "../utils/publicJobs";
+import { findJobs, JOB_FIELDS, JOB_SETUPS } from "../utils/publicJobs";
+import { useMatchedJobs } from "../utils/useMatchedJobs";
 
 import "./DiscoverPage.css";
 
+const PAGE_SIZE = 24;
+
 function DiscoverPage() {
   const liveJobs =
-    useQuery(api.jobs.listOpen);
+    useMatchedJobs();
   const [selectedJob, setSelectedJob] =
     useState(null);
 
@@ -44,112 +44,48 @@ function DiscoverPage() {
   }
 
   // The address has done its job once the listing is open, unless the person has already moved on.
-  useEffect(() => {
+  // Before the panel opens, because that adds an entry of its own for the Back button.
+  useLayoutEffect(() => {
     if (linkedJob !== undefined && jobIdFromPath(window.location.pathname)) window.history.replaceState(null, "", PAGE_PATHS.Discover);
   }, [linkedJob]);
 
-  const [query, setQuery] =
-    useState("");
+  const [filters, setFilters] =
+    useState({ query: "", field: "", setup: "", salaryListed: false });
 
-  const [setupFilter, setSetupFilter] =
-    useState("All");
+  const [shown, setShown] =
+    useState(PAGE_SIZE);
 
-  // Salaries come in different currencies and periods, so filter on whether one is listed.
-  const [salaryListedOnly, setSalaryListedOnly] =
-    useState(false);
+  const gridRef =
+    useRef(null);
 
-  const [locationFilter, setLocationFilter] =
-    useState("All");
+  // After "Show more jobs", continue from the first new job.
+  useEffect(() => {
+    if (shown > PAGE_SIZE) gridRef.current?.children[shown - PAGE_SIZE]?.querySelector("h3 button").focus();
+  }, [shown]);
 
-  const {
-    toggleSavedJob,
-    isSaved,
-  } = useSavedJobs();
+  const jobs =
+    liveJobs ?? [];
 
-  const jobs = useMemo(
-    () => liveJobs ?? [],
-    [liveJobs]
-  );
+  const results =
+    findJobs(jobs, filters).filter((job) =>
+      !filters.salaryListed || job.hasSalary
+    );
 
-  const locations = [
-    "All",
-    ...new Set(
-      jobs.map((job) => job.location)
-    ),
-  ];
-
-  const filteredJobs = useMemo(() => {
-    const normalized =
-      searchable(query.trim());
-
-    return jobs.filter((job) => {
-      const searchableText = searchable([
-        job.title,
-        job.company,
-        job.location,
-        job.setup,
-        ...job.tags,
-        ...job.skills,
-      ].join(" "));
-
-      const matchesSearch =
-        !normalized ||
-        searchableText.includes(
-          normalized
-        );
-
-      const matchesSetup =
-        setupFilter === "All" ||
-        job.setup === setupFilter;
-
-      const matchesLocation =
-        locationFilter === "All" ||
-        job.location === locationFilter;
-
-      const matchesSalary =
-        !salaryListedOnly ||
-        job.hasSalary;
-
-      return (
-        matchesSearch &&
-        matchesSetup &&
-        matchesLocation &&
-        matchesSalary
-      );
-    });
-  }, [
-    jobs,
-    query,
-    setupFilter,
-    locationFilter,
-    salaryListedOnly,
-  ]);
+  function filter(changes) {
+    setFilters({ ...filters, ...changes });
+    setShown(PAGE_SIZE);
+  }
 
   return (
     <div className="discover-page">
       <header className="discover-page__header">
-        <div>
-          <h1>
-            Find something that fits.
-          </h1>
+        <h1>
+          Find something that fits.
+        </h1>
 
-          <p>
-            Browse roles based on your skills,
-            preferences and career direction.
-          </p>
-        </div>
-
-        <button
-          className="discover-page__filter-button"
-          type="button"
-        >
-          <SlidersHorizontal
-            size={15}
-            strokeWidth={1.8}
-          />
-
-          Filters
-        </button>
+        <p>
+          Every open job on Tugma, with the best matches for your skills first.
+        </p>
       </header>
 
       {linkedJob === null && (
@@ -162,162 +98,107 @@ function DiscoverPage() {
         <Search
           size={17}
           strokeWidth={1.8}
+          aria-hidden="true"
         />
 
         <input
-          type="text"
-          value={query}
+          type="search"
+          aria-label="Search jobs"
+          value={filters.query}
           onChange={(event) =>
-            setQuery(event.target.value)
+            filter({ query: event.target.value })
           }
-          placeholder="Search jobs, companies, locations or skills..."
+          placeholder="Job title, company, skill or city"
         />
-
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-          >
-            Clear
-          </button>
-        )}
       </label>
 
       <div className="discover-filters">
-        <span>
-          Work setup
-        </span>
-
-        <div>
-          {[
-            "All",
-            "Remote",
-            "Hybrid",
-            "On-site",
-          ].map((setup) => (
+        <div role="group" aria-label="Work setup">
+          {["", ...JOB_SETUPS].map((setup) => (
             <button
               key={setup}
               type="button"
-              className={
-                setupFilter === setup
-                  ? "discover-filter discover-filter--active"
-                  : "discover-filter"
-              }
+              className="discover-filter"
+              aria-pressed={filters.setup === setup}
               onClick={() =>
-                setSetupFilter(setup)
+                filter({ setup })
               }
             >
-              {setup}
+              {setup || "Any setup"}
             </button>
           ))}
         </div>
-      </div>
 
-      <div className="discover-advanced">
-        <label>
-          <span>
-            Location
-          </span>
+        <select
+          aria-label="Job field"
+          value={filters.field}
+          onChange={(event) =>
+            filter({ field: event.target.value })
+          }
+        >
+          <option value="">
+            All fields
+          </option>
 
-          <select
-            value={locationFilter}
-            onChange={(event) =>
-              setLocationFilter(
-                event.target.value
-              )
-            }
-          >
-            {locations.map((location) => (
-              <option
-                key={location}
-                value={location}
-              >
-                {location}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          <span>
-            Salary
-          </span>
-
-          <select
-            value={salaryListedOnly ? "listed" : "any"}
-            onChange={(event) =>
-              setSalaryListedOnly(
-                event.target.value === "listed"
-              )
-            }
-          >
-            <option value="any">
-              Any
+          {JOB_FIELDS.map(({ label }) => (
+            <option key={label} value={label}>
+              {label}
             </option>
+          ))}
+        </select>
 
-            <option value="listed">
-              Salary listed
-            </option>
-          </select>
+        <label className="discover-filters__check">
+          <input
+            type="checkbox"
+            checked={filters.salaryListed}
+            onChange={(event) =>
+              filter({ salaryListed: event.target.checked })
+            }
+          />
+
+          Shows salary
         </label>
       </div>
 
-      <div className="discover-page__results-heading">
-        <strong>
-          {filteredJobs.length}{" "}
-          {filteredJobs.length === 1
-            ? "opportunity"
-            : "opportunities"}
-        </strong>
+      <p className="discover-page__count" role="status">
+        {liveJobs === undefined
+          ? <LoadingText>Loading jobs…</LoadingText>
+          : `${results.length} ${results.length === 1 ? "job" : "jobs"}`}
+      </p>
 
-        <span>
-          Sorted by best match
-        </span>
-      </div>
-
-      {filteredJobs.length > 0 ? (
-        <div className="discover-page__grid">
-          {filteredJobs.map((job) => (
+      {results.length > 0 && (
+        <div className="discover-page__grid" ref={gridRef}>
+          {results.slice(0, shown).map((job) => (
             <JobCard
               key={job.id}
               job={job}
               onOpen={setSelectedJob}
-              onSave={toggleSavedJob}
             />
           ))}
         </div>
-      ) : (
+      )}
+
+      {results.length > shown && (
+        <button
+          className="discover-page__more"
+          type="button"
+          onClick={() => setShown(shown + PAGE_SIZE)}
+        >
+          Show more jobs
+        </button>
+      )}
+
+      {liveJobs && results.length === 0 && (
         <div className="discover-page__empty">
-          {liveJobs === undefined ? (
-            <strong>
-              Loading listings…
-            </strong>
-          ) : jobs.length === 0 ? (
-            <>
-              <strong>
-                No listings yet.
-              </strong>
+          <strong>
+            {jobs.length === 0 ? "No jobs to show right now." : "No jobs match your search."}
+          </strong>
 
-              <span>
-                Tugma refreshes real
-                jobs open to the Philippines
-                every day. Check back
-                soon.
-              </span>
-            </>
-          ) : (
-            <>
-              <strong>
-                No close matches found.
-              </strong>
-
-              <span>
-                Try a broader job title,
-                another location, lower salary,
-                or different work setup.
-              </span>
-            </>
-          )}
+          <span>
+            {jobs.length === 0
+              ? "New listings are added every day. Please check back tomorrow."
+              : "Try a shorter job title, or remove a filter."}
+          </span>
         </div>
       )}
 
@@ -325,12 +206,6 @@ function DiscoverPage() {
         job={selectedJob}
         onClose={() =>
           setSelectedJob(null)
-        }
-        onSave={toggleSavedJob}
-        isSaved={
-          selectedJob
-            ? isSaved(selectedJob.id)
-            : false
         }
       />
     </div>

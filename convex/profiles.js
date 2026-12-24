@@ -7,7 +7,7 @@ import {
   v,
 } from "convex/values";
 
-import { LIMITS, checkList, checkText, checkYear } from "./lib/limits.js";
+import { LIMITS, checkList, checkText, checkYear, splitList } from "./lib/limits.js";
 
 async function getCurrentUser(ctx) {
   const identity =
@@ -189,20 +189,19 @@ export const updateCurrentProfile =
     },
   });
 
+// One skill, or several separated by commas.
 export const addSkill =
   mutation({
     args: { skill: v.string() },
 
     handler: async (ctx, { skill }) => {
       const user = await getCurrentUser(ctx);
-      const cleaned = skill.trim();
-      if (!cleaned) return;
-      checkText("skill", cleaned, LIMITS.listItem);
+      checkText("skills", skill, LIMITS.long);
 
       const profile = await getOrCreateProfile(ctx, user);
-      if (profile.skills.some((item) => item.toLowerCase() === cleaned.toLowerCase())) return;
+      const skills = splitList(skill, profile.skills);
+      if (skills.length === profile.skills.length) return;
 
-      const skills = [...profile.skills, cleaned];
       checkList("skills", skills);
       await ctx.db.patch(profile._id, { skills, updatedAt: Date.now() });
     },

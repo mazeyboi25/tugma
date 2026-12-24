@@ -1,8 +1,8 @@
 // Shared by jobs.js and applications.js: turns a stored job into what the UI shows,
 // with the match score computed from the candidate's real profile skills.
 
-import { detectSkills } from "./skills.js";
 import { SOURCES } from "./jobSources.js";
+import { matchJob, recognisedSkills } from "./matching.js";
 
 export async function getProfileSkills(ctx, userId) {
   const profile = await ctx.db
@@ -11,6 +11,13 @@ export async function getProfileSkills(ctx, userId) {
     .unique();
 
   return profile?.skills ?? [];
+}
+
+export function findDescription(ctx, jobId) {
+  return ctx.db
+    .query("jobDescriptions")
+    .withIndex("by_job", (q) => q.eq("jobId", jobId))
+    .unique();
 }
 
 const CURRENCY_SYMBOLS = { PHP: "₱", USD: "$", EUR: "€", GBP: "£", AUD: "A$", CAD: "C$", SGD: "S$" };
@@ -23,6 +30,13 @@ const LOWEST_PESO_PAY = { month: 5_000, year: 200_000 };
 function hasSalary(job) {
   if (!job.salaryMin && !job.salaryMax) return false;
   return job.salaryCurrency !== "PHP" || !(job.salaryMax < LOWEST_PESO_PAY[job.salaryPeriod]);
+}
+
+// The most a peso listing offers a month, to compare with the lowest pay someone accepts.
+function pesosPerMonth(job) {
+  if (job.salaryCurrency !== "PHP" || !hasSalary(job)) return undefined;
+  if (job.salaryPeriod === "month") return job.salaryMax;
+  return job.salaryPeriod === "year" ? job.salaryMax / 12 : undefined; // other periods: hours unknown
 }
 
 export function formatSalary(job) {
@@ -43,23 +57,13 @@ export function formatSalary(job) {
 function initialsOf(name) {
   return name
     .split(/\s+/)
-    .filter((word) => /[\p{L}\d]/u.test(word))
+    .flatMap((word) => word.match(/[\p{L}\d]/u) ?? [])
     .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("");
+    .join("")
+    .toUpperCase();
 }
 
-// Score = share of the skills this listing asks for (detected at sync time) that the
-// candidate has. Profile skills are mapped onto the same vocabulary, so "MS Excel"
-// counts as Excel; skills Tugma can't recognise don't inflate the score.
 export function toJobView(job, profileSkills) {
-  const candidate = new Set(
-    detectSkills(profileSkills.join("\n")).map((skill) => skill.toLowerCase())
-  );
-  const matchedSkills = job.skills.filter((skill) => candidate.has(skill.toLowerCase()));
-  const missingSkills = job.skills.filter((skill) => !candidate.has(skill.toLowerCase()));
-  const skills = job.skills;
-
   return {
     id: job._id,
     source: job.source,
@@ -67,7 +71,6 @@ export function toJobView(job, profileSkills) {
     sourceUrl: job.sourceUrl,
     applyUrl: job.applyUrl,
     title: job.title,
-    description: job.description,
     company: job.company,
     companyInitials: initialsOf(job.company),
     companyLogo: job.companyLogo,
@@ -76,11 +79,10 @@ export function toJobView(job, profileSkills) {
     type: job.type,
     salary: formatSalary(job),
     hasSalary: hasSalary(job),
+    monthlyPesos: pesosPerMonth(job),
     tags: job.tags,
-    skills,
-    matchedSkills,
-    missingSkills,
-    match: skills.length ? Math.round((matchedSkills.length / skills.length) * 100) : 0,
+    skills: job.skills,
+    ...matchJob(job.skills, recognisedSkills(profileSkills)),
     postedAt: job.postedAt,
   };
 }

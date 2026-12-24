@@ -1,127 +1,64 @@
 import { useState } from "react";
+import { useQuery } from "convex/react";
+import { Bookmark } from "lucide-react";
 
-import {
-  Bookmark,
-} from "lucide-react";
-
+import { api } from "../../convex/_generated/api";
 import JobCard from "../components/jobs/JobCard";
 import JobDetailDrawer from "../components/jobs/JobDetailDrawer";
-
-import {
-  useSavedJobs,
-} from "../context/SavedJobsContext";
-
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
-
+import SaveButton from "../components/jobs/SaveButton";
+import LoadingText from "../components/layout/LoadingText";
+import { useSavedJobs } from "../context/SavedJobsContext";
 import "./SavedPage.css";
 
 function SavedPage() {
-  const [selectedJob, setSelectedJob] =
-    useState(null);
-
-  const {
-    savedJobIds,
-    toggleSavedJob,
-    isSaved,
-    isSavedJobsLoading,
-  } = useSavedJobs();
-
-  const liveJobs =
-    useQuery(api.jobs.listSaved);
-
-  const savedJobs = liveJobs ?? [];
-
-  // Saved listings that have since closed (or were removed) can't render as cards.
-  const unavailableIds =
-    liveJobs === undefined
-      ? []
-      : savedJobIds.filter(
-          (id) =>
-            !savedJobs.some((job) => job.id === id)
-        );
-
-  const isLoading =
-    liveJobs === undefined ||
-    isSavedJobsLoading;
+  const [selectedJob, setSelectedJob] = useState(null);
+  const { savedJobs } = useSavedJobs();
+  const listed = useQuery(api.jobs.listSaved);
+  const unlisted = savedJobs.filter(({ jobId }) => !listed?.some(({ id }) => id === jobId));
 
   return (
     <div className="saved-page">
       <header className="saved-page__header">
         <h1>Saved jobs</h1>
-
-        <p>
-          Keep the roles worth returning to in
-          one quiet place.
-        </p>
+        <p>Jobs you've bookmarked, to compare or come back to.</p>
       </header>
 
-      {unavailableIds.length > 0 && (
-        <div className="saved-page__unavailable">
-          <span>
-            {unavailableIds.length === 1
-              ? "1 saved listing is no longer available."
-              : `${unavailableIds.length} saved listings are no longer available.`}
-          </span>
+      {listed === undefined && <p className="saved-page__loading" role="status"><LoadingText>Loading saved jobs…</LoadingText></p>}
 
-          <button
-            type="button"
-            onClick={() =>
-              unavailableIds.forEach((id) =>
-                toggleSavedJob({ id })
-              )
-            }
-          >
-            Remove
-          </button>
-        </div>
-      )}
-
-      {isLoading ? (
-        <p className="saved-page__loading">
-          Loading saved jobs…
-        </p>
-      ) : savedJobs.length > 0 ? (
+      {listed?.length > 0 && (
         <div className="saved-page__grid">
-          {savedJobs.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              onOpen={setSelectedJob}
-              onSave={toggleSavedJob}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="saved-page__empty">
-          <div>
-            <Bookmark
-              size={23}
-              strokeWidth={1.6}
-            />
-          </div>
-
-          <h2>
-            Nothing saved yet.
-          </h2>
-
-          <p>
-            Bookmark roles you want to compare
-            or come back to later.
-          </p>
+          {listed.map((job) => <JobCard key={job.id} job={job} onOpen={setSelectedJob} />)}
         </div>
       )}
 
-      <JobDetailDrawer
-        job={selectedJob}
-        onClose={() => setSelectedJob(null)}
-        onSave={toggleSavedJob}
-        isSaved={
-          selectedJob
-            ? isSaved(selectedJob.id)
-            : false
-        }
-      />
+      {listed && unlisted.length > 0 && (
+        <section className="saved-page__unlisted">
+          <h2>No longer on Tugma</h2>
+          <p>They've probably closed, but you can check the original listing.</p>
+          <ul>
+            {unlisted.map(({ jobId, title, company, sourceUrl }) => (
+              <li key={jobId}>
+                <div>
+                  <strong>{title ?? "A job you saved earlier"}</strong>
+                  {company && <span>{company}</span>}
+                  {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer">See the original listing</a>}
+                </div>
+                <SaveButton job={{ id: jobId, title: title ?? "this job" }} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {listed && savedJobs.length === 0 && (
+        <div className="saved-page__empty">
+          <div><Bookmark size={23} strokeWidth={1.6} /></div>
+          <h2>Nothing saved yet.</h2>
+          <p>Bookmark a job and it shows up here.</p>
+        </div>
+      )}
+
+      <JobDetailDrawer job={selectedJob} onClose={() => setSelectedJob(null)} />
     </div>
   );
 }

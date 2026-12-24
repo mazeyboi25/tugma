@@ -1,5 +1,6 @@
 import {
   internalMutation,
+  internalQuery,
   mutation,
   query,
 } from "./_generated/server";
@@ -8,6 +9,7 @@ import {
   v,
 } from "convex/values";
 
+import { manilaDate } from "./lib/applications.js";
 import { LIMITS, checkText } from "./lib/limits.js";
 
 async function getCurrentUser(ctx) {
@@ -204,16 +206,75 @@ async function claimSlot(ctx, clerkId, field, cooldownMs) {
   }
 
   await ctx.db.patch(user._id, { [field]: now });
+  return user;
 }
+
+const UPLOADS_PER_DAY = 10;
 
 // Called by resumeStorage.createUploadUrl before signing.
 export const claimUploadSlot = internalMutation({
-  args: { clerkId: v.string() },
-  handler: (ctx, { clerkId }) => claimSlot(ctx, clerkId, "lastResumeUploadAt", 30 * 1000),
+  args: { clerkId: v.string(), storageKey: v.string() },
+
+  handler: async (ctx, { clerkId, storageKey }) => {
+    const { _id: userId } = await claimSlot(ctx, clerkId, "lastResumeUploadAt", 30 * 1000);
+
+    const today = await ctx.db
+      .query("resumeFiles")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId).gt("_creationTime", Date.now() - 24 * 60 * 60 * 1000))
+      .take(UPLOADS_PER_DAY);
+    if (today.length === UPLOADS_PER_DAY) {
+      throw new Error(`You can upload at most ${UPLOADS_PER_DAY} files a day`);
+    }
+
+    await ctx.db.insert("resumeFiles", { userId, storageKey });
+  },
 });
 
-// Called by resumeStorage.findSkills before downloading and parsing the PDF.
+// Called by resumeStorage.createDownloadUrl before signing.
+export const claimOpenSlot = internalMutation({
+  args: { clerkId: v.string() },
+  handler: async (ctx, { clerkId }) => void (await claimSlot(ctx, clerkId, "lastResumeOpenAt", 5 * 1000)),
+});
+
+// A PDF made to repeat itself keeps the reader busy for minutes, and all reads share one free allowance.
+const READS_PER_DAY = 10;
+
+// Called by resumeStorage.readResumeText before downloading and parsing the PDF.
 export const claimReadSlot = internalMutation({
   args: { clerkId: v.string() },
-  handler: (ctx, { clerkId }) => claimSlot(ctx, clerkId, "lastResumeReadAt", 10 * 1000),
+
+  handler: async (ctx, { clerkId }) => {
+    const { _id, resumeReads } = await claimSlot(ctx, clerkId, "lastResumeReadAt", 10 * 1000);
+
+    const day = manilaDate(Date.now());
+    const count = resumeReads?.day === day ? resumeReads.count : 0;
+    if (count === READS_PER_DAY) {
+      throw new Error(`Tugma can read a resume at most ${READS_PER_DAY} times a day`);
+    }
+
+    await ctx.db.patch(_id, { resumeReads: { day, count: count + 1 } });
+  },
+});
+
+// Where every resume file of theirs may still be stored.
+export const storageKeys = internalQuery({
+  args: { clerkId: v.string() },
+
+  handler: async (ctx, { clerkId }) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", clerkId))
+      .unique();
+    if (!user) return [];
+
+    // `resumes` covers files uploaded before `resumeFiles` existed.
+    const rows = await Promise.all(
+      ["resumeFiles", "resumes"].map((table) =>
+        ctx.db.query(table).withIndex("by_user_id", (q) => q.eq("userId", user._id)).collect())
+    );
+    const keys = new Set(rows.flat().map(({ storageKey }) => storageKey));
+
+    // The browser sends the key saved in `resumes`, so it could name someone else's file.
+    return [...keys].filter((key) => key?.startsWith(`resumes/${clerkId}/`));
+  },
 });

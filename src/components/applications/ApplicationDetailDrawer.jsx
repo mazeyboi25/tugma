@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import {
+  ArrowUpRight,
   BriefcaseBusiness,
   CalendarDays,
   FileText,
@@ -8,14 +9,12 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  AnimatePresence,
-  motion,
-} from "motion/react";
+import { AnimatePresence } from "motion/react";
 
 import "./ApplicationDetailDrawer.css";
 
 import { useApplications } from "../../context/ApplicationsContext";
+import Dialog from "../layout/Dialog";
 import ApplicationForm from "./ApplicationForm";
 
 function ApplicationDetailDrawer({
@@ -44,45 +43,32 @@ function ApplicationDetail({
   } = useApplications();
 
   const [isDirty, setIsDirty] = useState(false);
-  const closeButton = useRef(null);
-
-  // Move focus into the panel, and back to the row that opened it afterwards.
-  useEffect(() => {
-    const opener = document.activeElement;
-    closeButton.current?.focus();
-    return () => opener?.focus?.();
-  }, []);
+  const [withdrawal, setWithdrawal] = useState("idle");
 
   function handleClose() {
     if (!isDirty || window.confirm("Close without saving your changes?")) onClose();
   }
 
-  return (
-        <>
-          <motion.button
-            type="button"
-            tabIndex={-1}
-            className="application-detail__backdrop"
-            onClick={handleClose}
-            aria-label="Close application"
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            exit={{
-              opacity: 0,
-            }}
-          />
+  async function handleWithdraw() {
+    if (withdrawal === "saving") return;
+    const loses = isDirty ? " Your unsaved changes will be lost too." : "";
+    if (!window.confirm(`Withdraw this application? You can't undo it.${loses}`)) return;
 
-          <motion.aside
+    setWithdrawal("saving");
+    try {
+      await withdrawApplication({ applicationId: application.id });
+      onClose();
+    } catch (error) {
+      console.error("Failed to withdraw application:", error);
+      setWithdrawal("failed");
+    }
+  }
+
+  return (
+          <Dialog
             className="application-detail"
-            role="dialog"
-            aria-label={`${application.title} at ${application.company}`}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") handleClose();
-            }}
+            label={`${application.title} at ${application.company}`}
+            onClose={handleClose}
             initial={{
               x: 35,
               opacity: 0,
@@ -91,10 +77,7 @@ function ApplicationDetail({
               x: 0,
               opacity: 1,
             }}
-            exit={{
-              x: 30,
-              opacity: 0,
-            }}
+            exit={{ x: 35, opacity: 0, transition: { duration: 0.16 } }}
             transition={{
               type: "spring",
               damping: 28,
@@ -104,7 +87,7 @@ function ApplicationDetail({
             <div className="application-detail__top">
               <span>Application details</span>
 
-              <button ref={closeButton} type="button" onClick={handleClose} aria-label="Close">
+              <button type="button" onClick={handleClose} aria-label="Close">
                 <X size={18} strokeWidth={1.8} />
               </button>
             </div>
@@ -126,7 +109,12 @@ function ApplicationDetail({
                 {application.location}
               </span>
 
-              <span>{application.setup}</span>
+              {application.applyUrl && (
+                <a href={application.applyUrl} target="_blank" rel="noopener noreferrer">
+                  Open the application page
+                  <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                </a>
+              )}
             </div>
 
             <div className="application-detail__status">
@@ -196,24 +184,18 @@ function ApplicationDetail({
                 <h3>No longer interested?</h3>
 
                 <p>
-                  Withdrawing removes this application from your active
-                  pipeline.
+                  This only updates your list in Tugma. To pull out, tell the
+                  employer yourself.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    withdrawApplication(application.id);
-
-                    onClose();
-                  }}
-                >
-                  Withdraw application
+                <button type="button" aria-disabled={withdrawal === "saving"} onClick={handleWithdraw}>
+                  {withdrawal === "saving" ? "Withdrawing…" : "Mark as withdrawn"}
                 </button>
+
+                <p role="alert">{withdrawal === "failed" && "That wasn't saved. Please try again."}</p>
               </div>
             )}
-          </motion.aside>
-        </>
+          </Dialog>
   );
 }
 

@@ -33,6 +33,19 @@ export default defineSchema({
       v.number()
     ),
 
+    // Reads so far on that day (see resumes.claimReadSlot).
+    resumeReads: v.optional(
+      v.object({
+        day: v.string(),
+        count: v.number(),
+      })
+    ),
+
+    // Throttles links to open a resume (see resumes.claimOpenSlot).
+    lastResumeOpenAt: v.optional(
+      v.number()
+    ),
+
     // Resume improver trial (see convex/lib/improver.js).
     improver: v.optional(
       v.object({
@@ -147,7 +160,10 @@ export default defineSchema({
       v.string()
     ),
 
-    description: v.string(),
+    // Only on rows stored before descriptions moved to `jobDescriptions`; the next sync clears it.
+    description: v.optional(
+      v.string()
+    ),
 
     tags: v.array(
       v.string()
@@ -187,6 +203,17 @@ export default defineSchema({
       ["expiresAt"]
     ),
 
+  // Descriptions are most of a listing's data, so they stay out of `jobs`: reading the whole
+  // list would otherwise use up the free plan's database allowance within days.
+  jobDescriptions: defineTable({
+    jobId: v.id("jobs"),
+
+    text: v.string(),
+  }).index(
+    "by_job",
+    ["jobId"]
+  ),
+
   applications: defineTable({
     userId: v.id("users"),
 
@@ -203,6 +230,9 @@ export default defineSchema({
     salary: v.string(),
 
     match: v.number(),
+
+    // The way back to the form, also after the listing is gone.
+    applyUrl: v.optional(v.string()),
 
     resume: v.string(),
 
@@ -245,6 +275,13 @@ export default defineSchema({
   userId: v.id("users"),
 
   jobId: v.string(),
+
+  // What to show once the listing has left Tugma's list.
+  title: v.optional(v.string()),
+
+  company: v.optional(v.string()),
+
+  sourceUrl: v.optional(v.string()),
 
   createdAt: v.number(),
 })
@@ -313,6 +350,17 @@ export default defineSchema({
     ["userId"]
   ),
   
+  // Every address a resume file was ever uploaded to. It lets us delete all of a person's files
+  // without giving the storage key permission to list everyone's.
+  resumeFiles: defineTable({
+    userId: v.id("users"),
+
+    storageKey: v.string(),
+  }).index(
+    "by_user_id",
+    ["userId"]
+  ),
+
     resumes: defineTable({
     userId: v.id("users"),
 

@@ -11,6 +11,8 @@ import { internal } from "./_generated/api";
 
 import { v } from "convex/values";
 
+import { findDescription } from "./lib/jobView";
+
 import {
   dedupeJobs,
   LEVER_EMPLOYERS,
@@ -28,6 +30,12 @@ const JOBICY_PAGES = 3;
 // A job its source stopped returning for this long is treated as closed (sources close jobs before expiry).
 const STALE_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
 
+// Even when a source itself fails every day, nobody has confirmed its jobs are still open for this long.
+const UNCONFIRMED_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Every batch saved makes each open page reload the job list, so there are few, large ones.
+const BATCH_SIZE = 250;
+
 const SOURCE_ORDER = ["himalayas", "jobicy", "lever"];
 
 const SYSTEM_KEYS = new Set(["_id", "_creationTime", "fetchedAt"]);
@@ -43,6 +51,18 @@ async function getJson(url) {
   return await response.json();
 }
 
+// One listing in an unexpected shape must not cost us the rest.
+function convert(rawJobs, normalize) {
+  return rawJobs.flatMap((raw) => {
+    try {
+      return normalize(raw) ?? [];
+    } catch (error) {
+      console.error("Skipped a listing that couldn't be read:", error);
+      return [];
+    }
+  });
+}
+
 async function fetchHimalayas() {
   const jobs = [];
   for (let page = 1; page <= HIMALAYAS_PAGES; page++) {
@@ -50,9 +70,9 @@ async function fetchHimalayas() {
       `https://himalayas.app/jobs/api/search?country=PH&exclude_worldwide=true&ai_training=hide&sort=recent&page=${page}`
     );
     if (!data.jobs?.length) break; // docs: keep going until a page is empty (short pages are normal)
-    jobs.push(...data.jobs.map(normalizeHimalayas));
+    jobs.push(...convert(data.jobs, normalizeHimalayas));
   }
-  return jobs.filter(Boolean);
+  return jobs;
 }
 
 async function fetchJobicy() {
@@ -62,11 +82,11 @@ async function fetchJobicy() {
     const data = await getJson(
       `https://jobicy.com/api/jobs?geo=philippines&count=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
     );
-    jobs.push(...(data.jobs ?? []).map(normalizeJobicy));
+    jobs.push(...convert(data.jobs ?? [], normalizeJobicy));
     if (!data.hasMore || !data.nextCursor) break;
     cursor = data.nextCursor;
   }
-  return jobs.filter(Boolean);
+  return jobs;
 }
 
 // One employer at a time, a second apart (Lever's crawl delay). An employer whose feed fails is
@@ -77,7 +97,7 @@ async function fetchLever() {
   for (const [site, company] of Object.entries(LEVER_EMPLOYERS)) {
     try {
       const postings = await getJson(`https://api.lever.co/v0/postings/${site}?mode=json`);
-      jobs.push(...postings.map((raw) => normalizeLever(raw, company)));
+      jobs.push(...convert(postings, (raw) => normalizeLever(raw, company)));
       answered++;
     } catch (error) {
       console.error(`Lever employer ${site} failed:`, error);
@@ -85,7 +105,22 @@ async function fetchLever() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   if (answered === 0) throw new Error("No Lever employer answered");
-  return jobs.filter((job) => job && job.expiresAt > Date.now());
+  return jobs.filter((job) => job.expiresAt > Date.now());
+}
+
+// Returns the listings it could save. A refused batch is halved until the listing at fault is alone.
+async function save(ctx, jobs, fetchedAt) {
+  try {
+    await ctx.runMutation(internal.jobSync.upsertJobs, { jobs, fetchedAt });
+    return jobs;
+  } catch (error) {
+    if (jobs.length === 1) {
+      console.error(`Skipped ${jobs[0].source} listing ${jobs[0].externalId}:`, error);
+      return [];
+    }
+    const half = Math.ceil(jobs.length / 2);
+    return [...await save(ctx, jobs.slice(0, half), fetchedAt), ...await save(ctx, jobs.slice(half), fetchedAt)];
+  }
 }
 
 export const syncAll = internalAction({
@@ -95,7 +130,6 @@ export const syncAll = internalAction({
 
     // One source failing must not wipe another's listings, so each is fetched independently.
     const results = await Promise.allSettled([fetchHimalayas(), fetchJobicy(), fetchLever()]);
-    const succeeded = SOURCE_ORDER.filter((_, i) => results[i].status === "fulfilled");
     results.forEach((result, i) => {
       if (result.status === "rejected") console.error(`Job source ${SOURCE_ORDER[i]} failed:`, result.reason);
     });
@@ -104,20 +138,22 @@ export const syncAll = internalAction({
       results.flatMap((result) => (result.status === "fulfilled" ? result.value : []))
     );
 
-    let removed;
-    try {
-      for (let i = 0; i < jobs.length; i += 50) {
-        await ctx.runMutation(internal.jobSync.upsertJobs, { jobs: jobs.slice(i, i + 50), fetchedAt });
-      }
-    } finally {
-      // Expired jobs always go; "not seen lately" only counts for sources that answered this run.
-      removed = await ctx.runMutation(internal.jobSync.removeStale, {
-        olderThan: fetchedAt - STALE_AFTER_MS,
-        sources: succeeded,
-      });
+    const saved = [];
+    for (let i = 0; i < jobs.length; i += BATCH_SIZE) {
+      saved.push(...await save(ctx, jobs.slice(i, i + BATCH_SIZE), fetchedAt));
     }
 
-    return { stored: jobs.length, removed, failedSources: SOURCE_ORDER.length - succeeded.length };
+    // "Not seen lately" only means closed when the source gave us listings this time. One that
+    // suddenly has none has more likely changed its feed than closed every job.
+    const sources = SOURCE_ORDER.filter((source) => saved.some((job) => job.source === source));
+    const removed = await ctx.runMutation(internal.jobSync.removeStale, {
+      olderThan: fetchedAt - STALE_AFTER_MS,
+      sources,
+    });
+
+    const failedSources = SOURCE_ORDER.filter((source) => !sources.includes(source));
+    if (failedSources.length > 0) console.error("No listings today from:", failedSources.join(", "));
+    return { stored: saved.length, skipped: jobs.length - saved.length, removed, failedSources };
   },
 });
 
@@ -151,12 +187,13 @@ export const upsertJobs = internalMutation({
     fetchedAt: v.number(),
   },
   handler: async (ctx, { jobs, fetchedAt }) => {
-    for (const job of jobs) {
+    for (const { description, ...job } of jobs) {
       const existing = await ctx.db
         .query("jobs")
         .withIndex("by_source_external", (q) => q.eq("source", job.source).eq("externalId", job.externalId))
         .unique();
 
+      let jobId = existing?._id;
       if (existing) {
         // Unchanged listings only get their "last seen" time bumped (avoids rewriting the whole document).
         const unchanged = Object.keys({ ...existing, ...job }).every(
@@ -168,11 +205,21 @@ export const upsertJobs = internalMutation({
           await ctx.db.replace(existing._id, { ...job, fetchedAt });
         }
       } else {
-        await ctx.db.insert("jobs", { ...job, fetchedAt });
+        jobId = await ctx.db.insert("jobs", { ...job, fetchedAt });
       }
+
+      const stored = await findDescription(ctx, jobId);
+      if (!stored) await ctx.db.insert("jobDescriptions", { jobId, text: description });
+      else if (stored.text !== description) await ctx.db.patch(stored._id, { text: description });
     }
   },
 });
+
+async function deleteJob(ctx, jobId) {
+  const stored = await findDescription(ctx, jobId);
+  if (stored) await ctx.db.delete(stored._id);
+  await ctx.db.delete(jobId);
+}
 
 export const removeStale = internalMutation({
   args: {
@@ -189,8 +236,8 @@ export const removeStale = internalMutation({
       .collect();
 
     for (const job of stale) {
-      if (sources.includes(job.source)) {
-        await ctx.db.delete(job._id);
+      if (sources.includes(job.source) || job.fetchedAt < now - UNCONFIRMED_AFTER_MS) {
+        await deleteJob(ctx, job._id);
         removed++;
       }
     }
@@ -202,7 +249,7 @@ export const removeStale = internalMutation({
       .collect();
 
     for (const job of expired) {
-      await ctx.db.delete(job._id);
+      await deleteJob(ctx, job._id);
       removed++;
     }
 

@@ -7,6 +7,7 @@ export const LIMITS = {
   listItem: 80,
   rowsPerUser: 50, // projects, certificates, links
   savedJobs: 300,
+  applications: 500,
 };
 
 export function checkText(field, value, max) {
@@ -20,6 +21,17 @@ export function checkList(field, list, maxItems = LIMITS.listItems, maxLength = 
     throw new Error(`Too many ${field} (max ${maxItems})`);
   }
   for (const item of list) checkText(field, item, maxLength);
+}
+
+// "Excel, data entry" as separate items added to `kept`, without repeats. A comma inside
+// brackets doesn't split: "MS Office (Word, Excel)".
+export function splitList(text, kept = []) {
+  const items = [...kept];
+  for (const part of text.split(/[,;\n](?![^(]*\))/)) {
+    const item = part.trim();
+    if (item && !items.some((other) => other.toLowerCase() === item.toLowerCase())) items.push(item);
+  }
+  return items;
 }
 
 export function checkYear(field, value) {

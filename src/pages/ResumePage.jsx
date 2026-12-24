@@ -1,15 +1,12 @@
-import { FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { FileText, ShieldCheck } from "lucide-react";
 import { useProfile } from "../context/ProfileContext";
-import { getCareerReadiness } from "../utils/careerReadiness";
 import ResumeUploader from "../components/resume/ResumeUploader";
-import ResumeScore from "../components/resume/ResumeScore";
 import ResumeSkills from "../components/resume/ResumeSkills";
 import ResumeImprover from "../components/resume/ResumeImprover";
 import "./ResumePage.css";
 
 function ResumePage() {
   const { profile } = useProfile();
-  const closest = getCareerReadiness(profile)[0];
   return (
     <div className="resume-page">
       <header className="resume-page__header">
@@ -41,19 +38,6 @@ function ResumePage() {
             )}
           </div>
           <ResumeUploader />
-        </section>
-        <ResumeScore />
-        <section className="resume-insight-card">
-          <Sparkles size={20} strokeWidth={1.7} />
-          <h2>
-            {closest.score > 0
-              ? `Your skills match ${closest.title} roles most closely.`
-              : "Add skills to your profile to see which roles you match."}
-          </h2>
-          <p>
-            This signal is based on the skills currently saved in your Tugma
-            profile.
-          </p>
         </section>
         <section className="resume-insight-card">
           <ShieldCheck size={20} strokeWidth={1.7} />

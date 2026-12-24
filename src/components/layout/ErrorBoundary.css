@@ -1,0 +1,4 @@
+.error-boundary { max-width: 700px; padding: 12px; }
+.error-boundary h1 { color: var(--color-text); font-size: 28px; font-weight: 700; }
+.error-boundary p { margin-top: 8px; color: var(--color-text-soft); font-size: var(--text-base); line-height: 1.6; }
+.error-boundary button { min-height: 44px; margin-top: 18px; padding: 0 18px; color: #fff; background: var(--color-primary-dark); border-radius: 12px; font-size: var(--text-base); font-weight: 600; cursor: pointer; }

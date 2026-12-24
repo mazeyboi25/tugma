@@ -25,7 +25,8 @@ function MatchRing({
         width: size,
         height: size,
       }}
-      aria-label={`${value}% job match`}
+      role="img"
+      aria-label={`${value}% skills match`}
     >
       <svg
         viewBox="0 0 52 52"

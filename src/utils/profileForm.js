@@ -1,4 +1,4 @@
-import { LIMITS } from "../../convex/lib/limits.js";
+import { LIMITS, splitList } from "../../convex/lib/limits.js";
 
 const YEAR = /^\d{4}$/;
 const MIN_YEAR = 1950;
@@ -23,17 +23,12 @@ export function toFormValues(profile) {
   };
 }
 
-function parseRoles(text) {
-  const seen = new Set();
-  return text
-    .split("\n")
-    .map((role) => role.trim())
-    .filter((role) => {
-      const key = role.toLowerCase();
-      if (!role || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+// What is wrong with a typed list, in words. Undefined when nothing is.
+export function listError(list, what) {
+  if (list.length > LIMITS.listItems) return `Keep it to ${LIMITS.listItems} ${what}s or fewer.`;
+  if (list.some((item) => item.length > LIMITS.listItem)) {
+    return `Keep each ${what} to ${LIMITS.listItem} characters or fewer, with commas in between.`;
+  }
 }
 
 export function validateProfileForm(values, currentYear) {
@@ -51,12 +46,8 @@ export function validateProfileForm(values, currentYear) {
     errors.educationEndYear = "End year can't be before the start year.";
   }
 
-  const roles = parseRoles(values.targetRoles);
-  if (roles.length > LIMITS.listItems) {
-    errors.targetRoles = `Keep it to ${LIMITS.listItems} roles or fewer.`;
-  } else if (roles.some((role) => role.length > LIMITS.listItem)) {
-    errors.targetRoles = `Keep each role to ${LIMITS.listItem} characters or fewer, one per line.`;
-  }
+  const rolesError = listError(splitList(values.targetRoles), "role");
+  if (rolesError) errors.targetRoles = rolesError;
   return errors;
 }
 
@@ -65,7 +56,7 @@ export function getProfileChanges(initial, values) {
   const changes = {};
   for (const [field, value] of Object.entries(values)) {
     if (value.trim() === initial[field].trim()) continue;
-    if (field === "targetRoles") changes[field] = parseRoles(value);
+    if (field === "targetRoles") changes[field] = splitList(value);
     else if (field === "educationStartYear") changes[field] = value.trim() ? Number(value) : null;
     else changes[field] = value.trim();
   }

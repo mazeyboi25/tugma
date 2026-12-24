@@ -9,6 +9,7 @@ import {
   Waypoints,
 } from "lucide-react";
 
+import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/react";
 
 import { PAGE_PATHS } from "../../utils/pages";
@@ -49,6 +50,14 @@ function NavLink({ label, icon: Icon, active, onChange }) {
 function Sidebar({ activeItem, onChange }) {
   const { user } = useUser();
   const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Your account";
+  const menuRef = useRef(null);
+
+  // On phones the menu scrolls sideways: keep the current page's link in view.
+  useEffect(() => {
+    const menu = menuRef.current;
+    const current = menu.querySelector("[aria-current]");
+    if (current) menu.scrollLeft = current.offsetLeft - (menu.clientWidth - current.offsetWidth) / 2;
+  }, [activeItem]);
 
   return (
     <aside className="sidebar">
@@ -56,7 +65,7 @@ function Sidebar({ activeItem, onChange }) {
         <TugmaLogo />
       </div>
 
-      <nav className="sidebar__navigation">
+      <nav className="sidebar__navigation" ref={menuRef}>
         <p className="sidebar__label">Workspace</p>
         <div className="sidebar__items">
           {navigation.map(({ label, icon }) => (

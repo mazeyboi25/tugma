@@ -5,6 +5,9 @@ import Sidebar from "./sidebar";
 import TopBar from "./TopBar";
 import "./AppShell.css";
 
+// A reload closes any open panel but keeps its history entry, so the next Back would do nothing.
+if (window.history.state?.dialog) window.history.back();
+
 function AppShell({ children }) {
   const [path, setPath] = useState(window.location.pathname);
   const activePage = pageFromPath(path) ?? "Page not found";

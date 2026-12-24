@@ -23,6 +23,13 @@ button, input, textarea, select {
     font: inherit;
 }
 
+/* iPhones zoom the page when a focused field's text is smaller than this. */
+@media (max-width: 760px) {
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+}
+
 button {
     border: none;
 }

@@ -3,7 +3,6 @@ import {
   useCallback,
   useContext,
   useMemo,
-  useState,
 } from "react";
 
 import {
@@ -26,36 +25,21 @@ export function ApplicationsProvider({
       api.applications.current
     );
 
-  const submitToConvex =
+  // These reject on failure so the panel can say so.
+  const submitApplication =
     useMutation(
       api.applications.submit
     );
 
-  // Rejects on failure so the form can say so.
   const updateApplication =
     useMutation(
       api.applications.update
     );
 
-  const withdrawFromConvex =
+  const withdrawApplication =
     useMutation(
       api.applications.withdraw
     );
-
-  const [
-    pendingJob,
-    setPendingJob,
-  ] = useState(null);
-
-  const [
-    confirmationMessage,
-    setConfirmationMessage,
-  ] = useState("");
-
-  const [
-    submitError,
-    setSubmitError,
-  ] = useState("");
 
   const applications =
     useMemo(() => {
@@ -76,18 +60,6 @@ export function ApplicationsProvider({
       );
     }, [convexApplications]);
 
-  const startApplication =
-    useCallback((job) => {
-      setSubmitError("");
-      setPendingJob(job);
-    }, []);
-
-  const cancelApplication =
-    useCallback(() => {
-      setSubmitError("");
-      setPendingJob(null);
-    }, []);
-
   const hasApplied =
     useCallback(
       (jobId) => {
@@ -102,102 +74,10 @@ export function ApplicationsProvider({
       [applications]
     );
 
-  const submitApplication =
-    useCallback(
-      async () => {
-        if (!pendingJob) {
-          return;
-        }
-
-        const alreadyApplied =
-          applications.some(
-            (application) =>
-              application.jobId ===
-                pendingJob.id &&
-              application.status !==
-                "Withdrawn"
-          );
-
-        if (alreadyApplied) {
-          setPendingJob(null);
-          return;
-        }
-
-        const company =
-          pendingJob.company;
-
-        try {
-          await submitToConvex({
-            jobId:
-              pendingJob.id,
-          });
-
-          setConfirmationMessage(
-            `${company} added to your Applications`
-          );
-
-          setTimeout(() => {
-            setConfirmationMessage("");
-          }, 3200);
-
-          setPendingJob(null);
-
-          return true;
-        } catch (error) {
-          console.error(
-            "Failed to submit application:",
-            error
-          );
-
-          setSubmitError(
-            `The ${pendingJob.sourceLabel} page opened, but we couldn't add this job to your Applications. It may have closed.`
-          );
-
-          return false;
-        }
-      },
-      [
-        applications,
-        pendingJob,
-        submitToConvex,
-      ]
-    );
-
-  const withdrawApplication =
-    useCallback(
-      async (
-        applicationId
-      ) => {
-        try {
-          await withdrawFromConvex({
-            applicationId,
-          });
-        } catch (error) {
-          console.error(
-            "Failed to withdraw application:",
-            error
-          );
-        }
-      },
-      [
-        withdrawFromConvex,
-      ]
-    );
-
   const value =
     useMemo(
       () => ({
         applications,
-
-        pendingJob,
-
-        confirmationMessage,
-
-        submitError,
-
-        startApplication,
-
-        cancelApplication,
 
         submitApplication,
 
@@ -213,16 +93,6 @@ export function ApplicationsProvider({
       }),
       [
         applications,
-
-        pendingJob,
-
-        confirmationMessage,
-
-        submitError,
-
-        startApplication,
-
-        cancelApplication,
 
         submitApplication,
 

@@ -1,8 +1,12 @@
 import AppShell from "./components/layout/AppShell";
+import ErrorBoundary from "./components/layout/ErrorBoundary";
+import LoadingText from "./components/layout/LoadingText";
 import PageTransition from "./components/motion/PageTransition";
-import ApplicationModal from "./components/applications/ApplicationModal";
-import ApplicationToast from "./components/applications/ApplicationToast";
-import { useApplications } from "./context/ApplicationsContext";
+import UserSync from "./components/auth/UserSync";
+import { ApplicationsProvider, useApplications } from "./context/ApplicationsContext";
+import { EvidenceProvider } from "./context/EvidenceContext";
+import { ProfileProvider, useProfile } from "./context/ProfileContext";
+import { SavedJobsProvider, useSavedJobs } from "./context/SavedJobsContext";
 
 import ForYouPage from "./pages/ForYouPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -13,8 +17,6 @@ import ProfilePage from "./pages/ProfilePage";
 import ResumePage from "./pages/ResumePage";
 import CareerPage from "./pages/CareerPage";
 import SettingsPage from "./pages/SettingsPage";
-
-import AuthGate from "./components/auth/AuthGate";
 
 function renderPage(activePage, navigate) {
   if (activePage === "For you") return <ForYouPage onNavigate={navigate} />;
@@ -28,25 +30,41 @@ function renderPage(activePage, navigate) {
   return <NotFoundPage />;
 }
 
-function App() {
-  const { confirmationMessage } = useApplications();
+function Pages() {
+  const { isProfileLoading } = useProfile();
+  const { isSavedJobsLoading } = useSavedJobs();
+  const { isApplicationsLoading } = useApplications();
+  // Pages wait for the person's own data: without it they would look as if it were lost.
+  const isLoading = isProfileLoading || isSavedJobsLoading || isApplicationsLoading;
 
   return (
-    <AuthGate>
-      <AppShell>
-        {(activePage, navigate) => (
-          <PageTransition pageKey={activePage}>
-            {renderPage(activePage, navigate)}
-          </PageTransition>
-        )}
-      </AppShell>
+    <AppShell>
+      {(activePage, navigate) => (
+        <PageTransition pageKey={activePage}>
+          <ErrorBoundary>
+            {isLoading
+              ? <p role="status"><LoadingText>Loading…</LoadingText></p>
+              : renderPage(activePage, navigate)}
+          </ErrorBoundary>
+        </PageTransition>
+      )}
+    </AppShell>
+  );
+}
 
-      <ApplicationModal />
-
-      <ApplicationToast
-        message={confirmationMessage}
-      />
-    </AuthGate>
+// Everything behind sign-in. components/auth/AuthGate.jsx loads it only for signed-in people.
+function App() {
+  return (
+    <ProfileProvider>
+      <EvidenceProvider>
+        <ApplicationsProvider>
+          <SavedJobsProvider>
+            <UserSync />
+            <Pages />
+          </SavedJobsProvider>
+        </ApplicationsProvider>
+      </EvidenceProvider>
+    </ProfileProvider>
   );
 }
 

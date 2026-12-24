@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { dedupeJobs, htmlToText, normalizeHimalayas, normalizeJobicy, normalizeLever } from "../convex/lib/jobSources.js";
-import { detectJobSkills, detectSkills, mentionsSkill } from "../convex/lib/skills.js";
+import { matchJob, recognisedSkills } from "../convex/lib/matching.js";
+import { SKILL_VOCABULARY, detectJobSkills, detectSkills } from "../convex/lib/skills.js";
 import { formatSalary, toJobView } from "../convex/lib/jobView.js";
 
 test("htmlToText strips tags, keeps structure, decodes entities", () => {
@@ -13,15 +14,17 @@ test("htmlToText strips tags, keeps structure, decodes entities", () => {
   assert.equal(text, "About us & you\n\n• Excel\n• Fluent English\n’s 'ok' &bogus;");
 });
 
-test("htmlToText keeps a bullet and its paragraph on one line", () => {
-  assert.equal(htmlToText("<ul><li>\n<p>Encode reports</p>\n</li>\n<li><p>File them</p></li></ul>"), "• Encode reports\n\n• File them");
+test("htmlToText keeps a bullet and its paragraph on one line, and a list together", () => {
+  assert.equal(
+    htmlToText("<p>Duties</p>\r\n<ul><li>\r\n<p>Encode reports</p>\r\n</li>\r\n<li><p>File them</p></li></ul><p>Apply now</p>"),
+    "Duties\n\n• Encode reports\n• File them\n\nApply now"
+  );
 });
 
 test("skills match whole words only, including symbol names", () => {
-  assert.ok(mentionsSkill("we use c++ and .net daily", "C++"));
-  assert.ok(mentionsSkill("we use c++ and .net daily", ".NET"));
-  assert.ok(!mentionsSkill("javascript developer", "Java"));
-  assert.ok(!mentionsSkill("salesforce admin", "Sales"));
+  assert.deepEqual(detectSkills("we use c++ and .net daily"), [".NET", "C++"]);
+  assert.deepEqual(detectSkills("javascript developer"), ["JavaScript"]);
+  assert.deepEqual(detectSkills("salesforce admin"), ["Salesforce"]);
   assert.deepEqual(detectSkills("React + Node.js engineer, SQL a plus"), ["React", "Node.js", "SQL"]);
 });
 
@@ -53,7 +56,7 @@ test("normalizeHimalayas maps fields and keeps applicationLink unchanged", () =>
   assert.equal(job.type, "Contract");
   assert.equal(job.salaryPeriod, "hour");
   assert.equal(job.postedAt, 1796167736000);
-  assert.deepEqual(job.skills, ["Customer service", "Scheduling", "English"]);
+  assert.deepEqual(job.skills, ["Customer service", "Scheduling"]);
   assert.equal(normalizeHimalayas({ ...himalayasRaw, applicationLink: "" }), null);
   assert.equal(normalizeHimalayas({ ...himalayasRaw, employmentType: "Volunteer" }), null);
 });
@@ -123,6 +126,27 @@ test("normalizeLever keeps duties written in the salary note, but not a repeat o
   assert.equal(withNote("<p>Duties</p><li>Inventory</li>"), withNote(undefined));
 });
 
+test("regional jobs that ask people to live elsewhere are skipped", () => {
+  const listed = (description, jobGeo = "APAC", jobTitle = "Engineer") => normalizeJobicy({
+    id: 1, url: "https://jobicy.com/jobs/1", jobTitle, companyName: "Acme", jobGeo, jobDescription: `<p>${description}</p>`,
+    pubDate: "2026-12-10T12:49:15+00:00", expiryDate: "2027-01-09T23:59:59+00:00",
+  });
+  assert.equal(listed("Reside in Singapore and are eligible to work without sponsorship."), null);
+  assert.equal(listed("Location: Home-based in Singapore."), null);
+  assert.equal(listed("Great team.", "APAC", "Legal Consultant (to be based in Hong Kong)"), null);
+  assert.ok(listed("Ideally located in Japan, but location is flexible. We are based in Singapore."));
+  assert.ok(listed("Must be based in India or the Philippines."));
+  assert.ok(listed("Relocate to Singapore or work from home.", "Philippines, Singapore"));
+  assert.deepEqual(listed("Able to work on a graveyard shift.").tags, ["Night shift"]);
+  assert.equal(listed("Great team.", "APAC", "  "), null);
+});
+
+test("a listing whose link isn't a web address is skipped", () => {
+  const listed = (applicationLink) => normalizeHimalayas({ guid: "https://himalayas.app/jobs/1", title: "Clerk", companyName: "Acme", applicationLink });
+  assert.ok(listed("https://himalayas.app/apply/1"));
+  assert.equal(listed("javascript:alert(1)"), null);
+});
+
 test("dedupeJobs keeps the same on-site title in two cities", () => {
   const cebu = normalizeLever(leverRaw, "Acme");
   const davao = normalizeLever({ ...leverRaw, id: "def", categories: { ...leverRaw.categories, location: "Davao City" } }, "Acme");
@@ -143,10 +167,10 @@ test("formatSalary handles missing salary", () => {
 
 test("toJobView scores profile skills against job text", () => {
   const job = { ...normalizeHimalayas(himalayasRaw), _id: "j1" };
-  const view = toJobView(job, ["english", "Scheduling", "Python"]);
-  assert.deepEqual([...view.matchedSkills].sort(), ["English", "Scheduling"]);
+  const view = toJobView(job, ["english", "scheduling", "Python"]);
+  assert.deepEqual(view.matchedSkills, ["Scheduling"]);
   assert.deepEqual(view.missingSkills, ["Customer service"]);
-  assert.equal(view.match, 67);
+  assert.equal(view.match, 33);
   assert.equal(view.sourceLabel, "Himalayas");
 });
 
@@ -160,8 +184,25 @@ test("htmlToText breaks lines at opening block tags too", () => {
   assert.equal(htmlToText("Salary: Experience-based<p>Originally posted"), "Salary: Experience-based\nOriginally posted");
 });
 
+test("everyday spellings on a profile count as the skill", () => {
+  const found = (...skills) => [...recognisedSkills(skills)];
+  assert.deepEqual(found("MS Office", "photoshop", "reactjs"), ["React", "Adobe Photoshop", "Microsoft Office"]);
+  assert.deepEqual(found("VA", "CSR", "data encoder", "Tagalog"), ["Customer service", "Virtual assistant", "Data entry", "Filipino"]);
+  assert.deepEqual(found("hardworking", "English", "vanilla", "cashier"), []);
+  for (const skill of SKILL_VOCABULARY) assert.ok(found(skill).includes(skill), skill);
+});
+
+test("a high score needs at least three skills to compare", () => {
+  const score = (listed, ...have) => matchJob(listed, new Set(have)).match;
+  assert.equal(score(["Sales"], "Sales"), 33);
+  assert.equal(score(["Sales", "CRM"], "Sales", "CRM"), 67);
+  assert.equal(score(["Sales", "CRM", "Excel"], "Sales", "CRM", "Excel"), 100);
+  assert.equal(score([], "Sales"), 0);
+});
+
 test("peso amounts are not the PHP language", () => {
   assert.deepEqual(detectSkills("Service fee: 50,000–85,000 PHP per month, or PHP 60k"), []);
+  assert.deepEqual(detectJobSkills("Role", "Compensation in PHP"), []);
   assert.ok(detectSkills("Build APIs in PHP 8 and Laravel").includes("PHP"));
 });
 
@@ -176,6 +217,9 @@ test("boilerplate words count only when in the title or tags", () => {
 test("phrases that only contain a skill's name don't count", () => {
   const found = (text) => detectJobSkills("Role", text);
   assert.deepEqual(found("Swift execution? No: swift execution, foreign currency translation, Filipino candidates"), ["Swift"]);
+  assert.deepEqual(found("A leading BPO where you excel in an agile team with our VA staff"), []);
+  assert.deepEqual(found("Excel and Agile experience"), ["Agile", "Excel"]);
+  assert.deepEqual(detectJobSkills("VA for a US clinic", ""), ["Virtual assistant"]);
   assert.ok(found("Fluent in English and Filipino").includes("Filipino"));
 });
 

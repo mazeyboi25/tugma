@@ -14,23 +14,8 @@ import {
   ConvexProviderWithClerk,
 } from "convex/react-clerk";
 
-import App from "./App";
-
-import {
-  SavedJobsProvider,
-} from "./context/SavedJobsContext";
-
-import {
-  ApplicationsProvider,
-} from "./context/ApplicationsContext";
-
-import {
-  ProfileProvider,
-} from "./context/ProfileContext";
-
-import {
-  EvidenceProvider,
-} from "./context/EvidenceContext";
+import AuthGate from "./components/auth/AuthGate";
+import ErrorBoundary from "./components/layout/ErrorBoundary";
 
 import "./styles/global.css";
 
@@ -57,29 +42,29 @@ const convex =
     convexUrl
   );
 
+// A page opened before an update asks for files that are gone, so it needs the new version.
+// A page that has only just loaded doesn't: reloading that one could go on forever.
+window.addEventListener("vite:preloadError", () => {
+  if (performance.now() > 60_000) window.location.reload();
+});
+
 createRoot(
   document.getElementById("root")
 ).render(
   <StrictMode>
-    <ClerkProvider
-      publishableKey={
-        clerkPublishableKey
-      }
-    >
-      <ConvexProviderWithClerk
-        client={convex}
-        useAuth={useAuth}
+    <ErrorBoundary>
+      <ClerkProvider
+        publishableKey={
+          clerkPublishableKey
+        }
       >
-        <ProfileProvider>
-          <EvidenceProvider>
-            <ApplicationsProvider>
-              <SavedJobsProvider>
-                <App />
-              </SavedJobsProvider>
-            </ApplicationsProvider>
-          </EvidenceProvider>
-        </ProfileProvider>
-      </ConvexProviderWithClerk>
-    </ClerkProvider>
+        <ConvexProviderWithClerk
+          client={convex}
+          useAuth={useAuth}
+        >
+          <AuthGate />
+        </ConvexProviderWithClerk>
+      </ClerkProvider>
+    </ErrorBoundary>
   </StrictMode>
 );

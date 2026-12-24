@@ -2,15 +2,16 @@ import { ArrowRight } from "lucide-react";
 import { useUser } from "@clerk/react";
 
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import MatchOverview from "../components/dashboard/MatchOverview";
+import WorkForm from "../components/dashboard/WorkForm";
 import JobCard from "../components/jobs/JobCard";
 import JobDetailDrawer from "../components/jobs/JobDetailDrawer";
 
-import { useSavedJobs } from "../context/SavedJobsContext";
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { useProfile } from "../context/ProfileContext";
+import { fitSettings } from "../utils/publicJobs";
+import { useMatchedJobs } from "../utils/useMatchedJobs";
 
 import "./ForYouPage.css";
 
@@ -20,18 +21,30 @@ function greeting(hour) {
   return "Good evening";
 }
 
+// Says what the list shows, given every match and those that also fit the person's settings.
+function explainList(roles, matches, best) {
+  if (best[0]?.role) return `Jobs you want come first: ${roles.join(", ")}.`;
+  if (matches.length > 0 && best.length === 0) return "None of today's matches fit your settings.";
+
+  const wanted = `“${roles.join("” or “")}”`;
+  return `${matches[0]?.role ? `No job for ${wanted} fits your settings` : `No open job title fits ${wanted}`} today, `
+    + (best[0]?.titleFit ? "so the closest job titles come first." : `so these are ${best.length > 0 ? "closest to your skills" : "the newest"}.`);
+}
+
 function ForYouPage({ onNavigate }) {
   const { user } = useUser();
   const now = new Date();
   const today = now.toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" });
   const [selectedJob, setSelectedJob] = useState(null);
-  const liveJobs = useQuery(api.jobs.listOpen);
-  const jobs = liveJobs ?? [];
+  const headingRef = useRef(null);
 
-  const {
-    toggleSavedJob,
-    isSaved,
-  } = useSavedJobs();
+  const { profile: { preferences } } = useProfile();
+  const { roles } = preferences;
+  const liveJobs = useMatchedJobs();
+  const jobs = liveJobs ?? [];
+  const matches = jobs.filter((job) => job.titleFit > 0 || job.match > 0);
+  const best = fitSettings(matches, preferences);
+  const leftOut = matches.length - best.length;
 
   return (
     <div className="for-you">
@@ -56,19 +69,34 @@ function ForYouPage({ onNavigate }) {
 
           <p>
             {today}
-            {liveJobs ? ` · ${liveJobs.length} roles open to the Philippines` : ""}
+            {liveJobs ? ` · ${liveJobs.length} open jobs` : ""}
           </p>
         </div>
       </motion.header>
 
-      <MatchOverview onOpenCareer={() => onNavigate?.("Career")} />
+      {roles.length === 0
+        ? <WorkForm onSaved={() => headingRef.current?.focus()} />
+        : <MatchOverview onNavigate={onNavigate} />}
 
       <section className="for-you__jobs">
         <div className="for-you__section-heading">
           <div>
-            <h2>
-              Made for your skills
+            <h2 ref={headingRef} tabIndex={-1}>
+              {matches.length > 0 ? "Best matches for you" : "Newest jobs"}
             </h2>
+
+            {roles.length > 0 && jobs.length > 0 && (
+              <p>
+                {explainList(roles, matches, best)}{" "}
+                <button type="button" onClick={() => onNavigate("Profile")}>Change jobs</button>
+              </p>
+            )}
+            {leftOut > 0 && (
+              <p>
+                Your settings leave out {leftOut} {leftOut === 1 ? "match" : "matches"}.{" "}
+                <button type="button" onClick={() => onNavigate("Settings")}>Change settings</button>
+              </p>
+            )}
           </div>
 
           <button type="button" onClick={() => onNavigate?.("Discover")}>
@@ -90,7 +118,7 @@ function ForYouPage({ onNavigate }) {
         )}
 
         <div className="for-you__job-grid">
-          {jobs.slice(0, 3).map((job, index) => (
+          {(matches.length > 0 ? best : jobs).slice(0, 6).map((job, index) => (
             <motion.div
               key={job.id}
               initial={{
@@ -109,7 +137,6 @@ function ForYouPage({ onNavigate }) {
               <JobCard
                 job={job}
                 onOpen={setSelectedJob}
-                onSave={toggleSavedJob}
               />
             </motion.div>
           ))}
@@ -119,12 +146,6 @@ function ForYouPage({ onNavigate }) {
       <JobDetailDrawer
         job={selectedJob}
         onClose={() => setSelectedJob(null)}
-        onSave={toggleSavedJob}
-        isSaved={
-          selectedJob
-            ? isSaved(selectedJob.id)
-            : false
-        }
       />
     </div>
   );

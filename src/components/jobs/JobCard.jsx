@@ -1,23 +1,31 @@
 import {
   ArrowUpRight,
-  Bookmark,
-  BriefcaseBusiness,
+  CheckCircle2,
   MapPin,
 } from "lucide-react";
 
 import { motion } from "motion/react";
 
+import { FEWEST_SKILLS } from "../../../convex/lib/matching.js";
+import { useApplications } from "../../context/ApplicationsContext";
 import { formatPosted } from "../../utils/formatPosted";
 import CompanyLogo from "./CompanyLogo";
 import MatchRing from "./MatchRing";
+import SaveButton from "./SaveButton";
 
 import "./JobCard.css";
+
+const MOST_SKILLS = 6;
 
 function JobCard({
   job,
   onOpen,
-  onSave,
 }) {
+  const { hasApplied } = useApplications();
+  // The ones on the person's profile come first.
+  const skills = [...job.matchedSkills, ...job.missingSkills];
+  const matched = job.matchedSkills.length;
+
   return (
     <motion.article
       className="job-card"
@@ -50,22 +58,20 @@ function JobCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="job-card__save"
-          aria-label={`Save ${job.title}`}
-          onClick={() => onSave?.(job)}
-        >
-          <Bookmark
-            size={17}
-            strokeWidth={1.8}
-          />
-        </button>
+        <SaveButton job={job} />
       </div>
 
       <div className="job-card__heading">
         <div>
-          <h3>{job.title}</h3>
+          <h3>
+            <button
+              type="button"
+              className="job-card__open"
+              onClick={() => onOpen(job)}
+            >
+              {job.title}
+            </button>
+          </h3>
 
           <div className="job-card__meta">
             <span>
@@ -76,19 +82,24 @@ function JobCard({
 
               {job.location}
             </span>
-
-            <span>
-              <BriefcaseBusiness
-                size={13}
-                strokeWidth={1.8}
-              />
-
-              {job.setup}
-            </span>
           </div>
+
+          {job.role && (
+            <p className="job-card__reason">
+              <CheckCircle2 size={13} strokeWidth={1.8} />
+              Similar to “{job.role}”
+            </p>
+          )}
+
+          {matched > 0 && matched < FEWEST_SKILLS && (
+            <p className="job-card__reason">
+              <CheckCircle2 size={13} strokeWidth={1.8} />
+              {matched} of {skills.length} {skills.length === 1 ? "skill" : "skills"}
+            </p>
+          )}
         </div>
 
-        <MatchRing value={job.match} />
+        {matched >= FEWEST_SKILLS && <MatchRing value={job.match} />}
       </div>
 
       <strong className="job-card__salary">
@@ -96,27 +107,26 @@ function JobCard({
       </strong>
 
       <div className="job-card__skills">
-        {job.skills.map((skill) => (
+        {skills.slice(0, MOST_SKILLS).map((skill) => (
           <span key={skill}>
             {skill}
           </span>
         ))}
+        {skills.length > MOST_SKILLS && <span>+{skills.length - MOST_SKILLS} more</span>}
       </div>
 
       <div className="job-card__footer">
-        <span>{job.type}</span>
+        <span>{hasApplied(job.id) ? "In your Applications" : job.type}</span>
 
-        <button
-          type="button"
-          onClick={() => onOpen?.(job)}
-        >
-          View match
+        {/* The title's button covers the whole card, so this is only a visible cue. */}
+        <span className="job-card__view" aria-hidden="true">
+          View job
 
           <ArrowUpRight
             size={15}
             strokeWidth={1.8}
           />
-        </button>
+        </span>
       </div>
     </motion.article>
   );

@@ -18,7 +18,7 @@ import {
   manilaDate,
 } from "./lib/applications.js";
 
-import { LIMITS, checkText } from "./lib/limits.js";
+import { LIMITS, checkRowCap, checkText } from "./lib/limits.js";
 
 const MAX_TIMELINE = 100;
 
@@ -168,6 +168,8 @@ export const submit =
         throw new Error("You've withdrawn from this job too many times to apply again");
       }
 
+      await checkRowCap(ctx, "applications", user._id, LIMITS.applications);
+
       const now =
         Date.now();
 
@@ -200,6 +202,9 @@ export const submit =
 
           match:
             jobView.match,
+
+          applyUrl:
+            job.applyUrl,
 
           resume:
             `Applied on ${jobView.sourceLabel}`,

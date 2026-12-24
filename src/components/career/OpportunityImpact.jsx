@@ -4,28 +4,31 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useProfile } from "../../context/ProfileContext";
 import { getPrioritySkills } from "../../utils/careerReadiness";
+import { findJobs } from "../../utils/publicJobs";
 import "./OpportunityImpact.css";
-
-function countOpenRoles(jobs, skill) {
-  const wanted = skill.toLowerCase();
-  return jobs.filter((job) => job.skills?.some((s) => s.toLowerCase() === wanted)).length;
-}
 
 function OpportunityImpact() {
   const { profile } = useProfile();
-  const jobs = useQuery(api.jobs.listOpen);
-  const priorities = getPrioritySkills(profile).slice(0, 3);
+  const listed = useQuery(api.jobs.listPublic);
+  const jobs = findJobs(listed ?? []);
 
-  if (priorities.length === 0) return null;
+  // Only what open listings ask for, most wanted first.
+  const skills = getPrioritySkills(profile)
+    .map((skill) => ({ skill, count: jobs.filter((job) => job.skills.includes(skill)).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+
+  if (skills.length === 0) return null;
 
   return (
     <section className="opportunity-impact">
       <div className="opportunity-impact__heading"><div><TrendingUp size={18} strokeWidth={1.7}/><div><h2>Skills worth adding next</h2></div></div></div>
       <div className="opportunity-impact__list">
-        {priorities.map((item) => (
-          <div key={item.skill}>
-            <strong>{item.skill}</strong>
-            <span>{jobs ? `In ${countOpenRoles(jobs, item.skill)} of the ${jobs.length} listings shown to you` : "Checking open roles…"}</span>
+        {skills.map(({ skill, count }) => (
+          <div key={skill}>
+            <strong>{skill}</strong>
+            <span>In {count} of {jobs.length} open jobs</span>
           </div>
         ))}
       </div>

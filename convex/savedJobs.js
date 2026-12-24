@@ -126,7 +126,10 @@ export const toggle =
       }
 
       // Only real listings can be saved, and only so many per user.
-      if (!ctx.db.normalizeId("jobs", args.jobId)) {
+      const jobId = ctx.db.normalizeId("jobs", args.jobId);
+      const job = jobId && (await ctx.db.get(jobId));
+
+      if (!job) {
         throw new Error("Unknown job");
       }
 
@@ -149,6 +152,10 @@ export const toggle =
 
           jobId:
             args.jobId,
+
+          title: job.title,
+          company: job.company,
+          sourceUrl: job.sourceUrl,
 
           createdAt:
             Date.now(),

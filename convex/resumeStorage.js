@@ -2,6 +2,7 @@
 
 import {
   action,
+  internalAction,
 } from "./_generated/server";
 
 import {
@@ -57,6 +58,10 @@ function getS3() {
   const client =
     new S3Client({
       region,
+
+      // Otherwise upload links carry the checksum of an empty file, which no resume matches.
+      requestChecksumCalculation:
+        "WHEN_REQUIRED",
 
       credentials: {
         accessKeyId,
@@ -115,16 +120,6 @@ export const createUploadUrl =
         );
       }
 
-      await ctx.runMutation(
-        internal.resumes.claimUploadSlot,
-        { clerkId: identity.subject }
-      );
-
-      const {
-        client,
-        bucket,
-      } = getS3();
-
       const safeFileName =
         args.fileName
           .replace(
@@ -135,6 +130,16 @@ export const createUploadUrl =
 
       const storageKey =
         `resumes/${identity.subject}/${Date.now()}-${safeFileName}`;
+
+      await ctx.runMutation(
+        internal.resumes.claimUploadSlot,
+        { clerkId: identity.subject, storageKey }
+      );
+
+      const {
+        client,
+        bucket,
+      } = getS3();
 
       const command =
         new PutObjectCommand({
@@ -173,6 +178,8 @@ const RESUME_PAGES = Array.from({ length: 20 }, (_, i) => i + 1);
 // The text of the caller's saved resume, or null when there is none to read
 // (scanned pages, a damaged file or a password).
 export async function readResumeText(ctx, identity) {
+  await ctx.runMutation(internal.resumes.claimReadSlot, { clerkId: identity.subject });
+
   const resume = await ctx.runQuery(api.resumes.current);
 
   if (!resume?.storageKey?.startsWith(`resumes/${identity.subject}/`)) {
@@ -212,8 +219,6 @@ export const findSkills =
         throw new Error("Not authenticated");
       }
 
-      await ctx.runMutation(internal.resumes.claimReadSlot, { clerkId: identity.subject });
-
       const text = await readResumeText(ctx, identity);
       return { readable: text !== null, skills: text ? detectSkills(text) : [] };
     },
@@ -252,6 +257,11 @@ export const createDownloadUrl =
         );
       }
 
+      await ctx.runMutation(
+        internal.resumes.claimOpenSlot,
+        { clerkId: identity.subject }
+      );
+
       const {
         client,
         bucket,
@@ -271,12 +281,13 @@ export const createDownloadUrl =
             'inline; filename="resume.pdf"',
         });
 
+      // Anyone with the link can download until it expires, so it lasts just long enough to open.
       const downloadUrl =
         await getSignedUrl(
           client,
           command,
           {
-            expiresIn: 300,
+            expiresIn: 60,
           }
         );
 
@@ -337,5 +348,45 @@ export const createDownloadUrl =
       return {
         deleted: true,
       };
+    },
+  });
+
+async function deleteFiles(storageKeys) {
+  if (storageKeys.length === 0) return;
+  const { client, bucket } = getS3();
+  await Promise.all(
+    storageKeys.map((Key) => client.send(new DeleteObjectCommand({ Bucket: bucket, Key })))
+  );
+}
+
+export const deleteLateUploads =
+  internalAction({
+    args: { storageKeys: v.array(v.string()) },
+    handler: (ctx, { storageKeys }) => deleteFiles(storageKeys),
+  });
+
+// Deletes everything Tugma stores about the caller; the browser then deletes their sign-in. Files
+// go first: if that fails, their addresses are still saved for another try.
+export const deleteAccountData =
+  action({
+    args: {},
+
+    handler: async (ctx) => {
+      const identity = await ctx.auth.getUserIdentity();
+
+      if (!identity) {
+        throw new Error("Not authenticated");
+      }
+
+      const clerkId = identity.subject;
+      const storageKeys = await ctx.runQuery(internal.resumes.storageKeys, { clerkId });
+
+      await deleteFiles(storageKeys);
+      await ctx.runMutation(internal.users.deleteData, { clerkId });
+
+      // An upload that had already started can still finish after this.
+      if (storageKeys.length > 0) {
+        await ctx.scheduler.runAfter(30 * 60 * 1000, internal.resumeStorage.deleteLateUploads, { storageKeys });
+      }
     },
   });

@@ -46,6 +46,8 @@ export const improve = action({
     } catch (error) {
       if (!(error instanceof Anthropic.APIError)) throw error;
       console.error("Resume improver request failed:", error.status, error.name);
+      // Claude may have done the work, and billed it, by the time a request times out.
+      if (error instanceof Anthropic.APIConnectionTimeoutError) return "no-answer";
       await refund();
       return "unavailable";
     }

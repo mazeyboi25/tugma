@@ -23,7 +23,6 @@ function ApplicationsPage() {
 
   const {
     applications,
-    isApplicationsLoading,
   } = useApplications();
 
   const today = todayISO();
@@ -113,7 +112,7 @@ function ApplicationsPage() {
           ))
         ) : (
           <div className="applications-page__empty">
-            {isApplicationsLoading ? "Loading your applications…" : "No applications yet. Apply to a job from Discover and it shows up here."}
+            No applications yet. Apply to a job from Discover, then choose “Yes, track it”.
           </div>
         )}
       </section>

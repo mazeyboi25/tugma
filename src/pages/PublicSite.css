@@ -20,11 +20,12 @@
 
 .public-header {
   min-height: 64px;
-  padding: 0 var(--public-gutter);
+  padding: 8px var(--public-gutter);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 0 16px;
   background: var(--color-surface);
 }
 
@@ -115,7 +116,7 @@
   border-radius: 16px;
 }
 
-.public-search form:focus-within {
+.public-search form:has(input:focus) {
   outline: 3px solid var(--color-primary-light);
   outline-offset: 2px;
 }
@@ -130,10 +131,10 @@
   color: var(--color-text);
   background: transparent;
   border: 0;
-  outline: 0;
   font-size: 16px;
 }
 
+.public-search input:focus { outline: 0; } /* the whole box shows it */
 .public-search input::placeholder { color: var(--color-text-soft); opacity: 1; }
 
 /* Fields and results */
@@ -179,14 +180,25 @@
 .public-results__heading {
   padding-bottom: 16px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.public-results__heading select {
+  height: 44px;
+  padding: 0 10px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  font-size: 15px;
 }
 
 .public-results__heading h2 { font-size: 22px; scroll-margin-top: 24px; }
 
 .public-results__heading p {
+  margin-top: 2px;
   color: var(--color-text-soft);
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
@@ -267,6 +279,7 @@
 
 .public-empty h3 { font-size: 17px; }
 .public-empty p { margin: 6px 0 20px; color: var(--color-text-soft); font-size: 15px; }
+.public-empty .public-button { margin: 0 8px 8px 0; }
 
 .public-account {
   padding: 48px var(--public-gutter);
@@ -303,7 +316,7 @@
   gap: 8px 72px;
 }
 
-.public-job--message { min-height: 50vh; align-content: start; }
+.public-job--message { min-height: 100vh; align-content: start; } /* keeps the footer from jumping when the job loads */
 .public-job--message > * { grid-column: 1; }
 .public-job--message p { color: var(--color-text-soft); font-size: 16px; }
 

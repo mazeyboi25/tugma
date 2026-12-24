@@ -6,7 +6,7 @@ import { useProfile } from "../../context/ProfileContext";
 import { getProfileChanges, toFormValues, validateProfileForm } from "../../utils/profileForm";
 import "./ProfileForm.css";
 
-function Field({ name, label, hint, error, multiline, wide, ...inputProps }) {
+export function Field({ name, label, hint, error, multiline, wide, ...inputProps }) {
   const Input = multiline ? "textarea" : "input";
   const id = `profile-${name}`;
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
@@ -89,7 +89,7 @@ function ProfileForm({ onCancel, onSaved }) {
         <Field {...field("educationSchool")} label="School" maxLength={LIMITS.short} />
         <Field {...field("educationStartYear")} label="Start year" inputMode="numeric" maxLength={4} />
         <Field {...field("educationEndYear")} label="End year" hint="Leave empty if you're still studying." inputMode="numeric" maxLength={4} />
-        <Field {...field("targetRoles")} label="Target roles" hint="One role per line." rows={4} multiline wide />
+        <Field {...field("targetRoles")} label="Jobs you want" hint="Job titles, one per line or separated by commas." rows={4} multiline wide />
       </div>
 
       {saveError && <p className="profile-form__error" role="alert">{saveError}</p>}

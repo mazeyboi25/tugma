@@ -25,3 +25,5 @@ dist-ssr
 
 # Local-only notes (see CLAUDE.md)
 docs/BACKEND-NEXT.md
+docs/PIPELINE.md
+docs/PRIVACY-DRAFT.md
