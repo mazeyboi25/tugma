@@ -92,14 +92,15 @@ test("a listing nobody has confirmed for a week goes, even while its source is f
   assert.deepEqual(backend.rows("jobs").map(({ externalId }) => externalId), ["recent"]);
 });
 
-// Runs the whole daily update with Himalayas answering `raw` and the other two sources answering nothing.
-async function runUpdate(t, backend, raw) {
+// Runs the whole daily update with Himalayas answering `raw`, Jobicy answering `jobicy` and Lever answering nothing.
+async function runUpdate(t, backend, raw, jobicy = []) {
   t.mock.method(console, "error", () => {});
   t.mock.method(globalThis, "fetch", async (url) => ({
     ok: true,
     json: async () => {
       if (url.includes("lever")) return [];
-      return { jobs: url.includes("himalayas") && url.endsWith("page=1") ? raw : [] };
+      if (url.includes("jobicy")) return { jobs: jobicy };
+      return { jobs: url.endsWith("page=1") ? raw : [] };
     },
   }));
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -124,6 +125,17 @@ test("the daily update saves every other listing when one can't be read or store
 
   assert.deepEqual(backend.rows("jobs").map(({ title }) => title).sort(), ["Job 1", "Job 3", "Job 5"]);
   assert.equal(result.stored, 3);
+});
+
+test("a Himalayas job we stop seeing stays for a week, because we only read the newest ones", async (t) => {
+  const backend = createBackend();
+  const now = Date.now();
+  await sync(backend, [listing("not seen for a week")], now - 8 * DAY);
+  await sync(backend, [listing("further down the feed"), listing("closed", { source: "jobicy" })], now - 3 * DAY);
+
+  const result = await runUpdate(t, backend, [raw(1)], [{ id: 2, jobTitle: "Job 2", companyName: "Acme", url: "https://jobicy.com/jobs/2" }]);
+  assert.deepEqual(result.failedSources, ["lever"]);
+  assert.deepEqual(backend.rows("jobs").map(({ title }) => title).sort(), ["Job 1", "Job 2", "Job further down the feed"]);
 });
 
 test("a source that suddenly has nothing keeps its listings", async (t) => {

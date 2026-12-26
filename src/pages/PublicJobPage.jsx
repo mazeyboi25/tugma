@@ -37,7 +37,7 @@ function PublicJobPage({ jobId, onBack }) {
         ) : (
           <>
             <h1 ref={headingRef} tabIndex={-1}>This job is no longer listed</h1>
-            <p>It has probably closed. New jobs are added every day.</p>
+            <p>It may have closed. New jobs are added every day.</p>
           </>
         )}
       </div>

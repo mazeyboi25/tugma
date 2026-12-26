@@ -72,6 +72,31 @@ test("everyday words find the way listings write them", () => {
   assert.deepEqual(find("Bonifacio Global City"), ["Customer Service Associate"]);
 });
 
+test("plurals, and words as the listing writes them, find the job", () => {
+  const list = ["Staff Accountant", "Customer Support Representative", "Legal Secretary", "Human Resources Generalist", "Full-Stack Programmer"]
+    .map((title) => ({ ...jobs[2], title }));
+  const find = (query) => findJobs(list, { query }).map((job) => job.title);
+
+  assert.deepEqual(find("accountants"), ["Staff Accountant"]);
+  for (const query of ["support", "customer sup", "customer support representatives"]) assert.deepEqual(find(query), ["Customer Support Representative"]);
+  assert.deepEqual(find("secretaries"), ["Legal Secretary"]);
+  for (const query of ["human", "resources", "HR"]) assert.deepEqual(find(query), ["Human Resources Generalist"]);
+  for (const query of ["stack", "programmers", "software engineers"]) assert.deepEqual(find(query), ["Full-Stack Programmer"]);
+});
+
+test("a plural or half of a phrase doesn't find unrelated jobs", () => {
+  const job = (title) => ({ ...jobs[2], title, type: "Full-time", location: "On-site · Cebu City, Philippines" });
+  const list = ["Civil Engineer", "Site Engineer", "Patient Care Lead", "Car Wash Attendant", "Fitness Coach", "Virtual Assistant", "Facilities-Based Technician"].map(job);
+  const find = (query) => findJobs(list, { query }).map(({ title }) => title);
+
+  assert.deepEqual(find("site engineer"), ["Site Engineer"]);
+  assert.deepEqual(find("time"), []);
+  assert.deepEqual(find("cars"), ["Car Wash Attendant"]);
+  assert.deepEqual(find("coaches"), ["Fitness Coach"]);
+  assert.deepEqual(find("VAs"), ["Virtual Assistant"]);
+  assert.deepEqual(find("facilities"), ["Facilities-Based Technician"]);
+});
+
 test("short and shared words find the right jobs", () => {
   const list = ["Italian Teacher", "Software Engineer", "Software Developer", "Help Desk Analyst", "Copywriter", "Paralegal"]
     .map((title) => ({ ...jobs[2], title, tags: title === "Paralegal" ? ["Night shift"] : [] }));

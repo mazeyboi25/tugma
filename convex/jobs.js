@@ -25,7 +25,7 @@ function isLive(job, now) {
 const RELOAD = "Reload the page to see this description.";
 
 // shortcut: scores the newest stored jobs in one query; move to a search index or precomputed matches once the cache holds thousands.
-const JOBS_CONSIDERED = 700;
+const JOBS_CONSIDERED = 1000;
 const JOBS_RETURNED = 120;
 
 async function getCurrentUserOrNull(ctx) {

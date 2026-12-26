@@ -82,7 +82,7 @@ addresses. Accounts don't carry over, so ask anyone who has one to delete it in 
 ## Free plan limits
 
 - **Convex:** 1 GB of database reads and writes a month, for all deployments together. The job list is
-  most of it: about 0.4 MB each time it is read, then shared by everyone until it changes.
+  most of it: about 0.5 MB each time it is read, then shared by everyone until it changes.
 - **Vercel:** the free plan is for non-commercial use. Upgrade before charging anyone.
 
 ## Job listings

@@ -34,7 +34,7 @@ function SavedPage() {
       {listed && unlisted.length > 0 && (
         <section className="saved-page__unlisted">
           <h2>No longer on Tugma</h2>
-          <p>They've probably closed, but you can check the original listing.</p>
+          <p>They may have closed, or Tugma can no longer check them. The original listing will tell you.</p>
           <ul>
             {unlisted.map(({ jobId, title, company, sourceUrl }) => (
               <li key={jobId}>

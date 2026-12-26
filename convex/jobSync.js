@@ -28,6 +28,7 @@ const HIMALAYAS_PAGES = 15;
 const JOBICY_PAGES = 3;
 
 // A job its source stopped returning for this long is treated as closed (sources close jobs before expiry).
+// Not for Himalayas: it lists thousands and we read the newest few hundred, so most jobs we stop seeing are still open.
 const STALE_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
 
 // Even when a source itself fails every day, nobody has confirmed its jobs are still open for this long.
@@ -145,13 +146,13 @@ export const syncAll = internalAction({
 
     // "Not seen lately" only means closed when the source gave us listings this time. One that
     // suddenly has none has more likely changed its feed than closed every job.
-    const sources = SOURCE_ORDER.filter((source) => saved.some((job) => job.source === source));
+    const answered = SOURCE_ORDER.filter((source) => saved.some((job) => job.source === source));
     const removed = await ctx.runMutation(internal.jobSync.removeStale, {
       olderThan: fetchedAt - STALE_AFTER_MS,
-      sources,
+      sources: answered.filter((source) => source !== "himalayas"),
     });
 
-    const failedSources = SOURCE_ORDER.filter((source) => !sources.includes(source));
+    const failedSources = SOURCE_ORDER.filter((source) => !answered.includes(source));
     if (failedSources.length > 0) console.error("No listings today from:", failedSources.join(", "));
     return { stored: saved.length, skipped: jobs.length - saved.length, removed, failedSources };
   },

@@ -38,7 +38,7 @@ const SAME_THING = [
   [/ city\b/g, ""],
   [/\bsr\b/g, "senior"],
   [/\bjr\b/g, "junior"],
-  [/\bva\b/g, "virtual assistant"],
+  [/\bvas?\b/g, "virtual assistant"],
   [/\bcsr\b|\bcustomer (?:support|care)\b/g, "customer service"],
   [/\bhuman resources?\b/g, "hr"],
   [/\badministrative\b/g, "admin"],
@@ -76,8 +76,16 @@ const ALSO_FINDS = new Map(Object.entries({
   ncr: METRO_MANILA,
 }));
 
+// "accountants" becomes "accountant", "secretaries" "secretary" and "coaches" "coach".
+function singular(text) {
+  return text
+    .replace(/\b([a-z]{3,})ies\b/g, "$1y")
+    .replace(/\b([a-z]+(?:ch|sh|ss|x))es\b/g, "$1")
+    .replace(/\b([a-z]{2,}[a-rt-z])s\b/g, "$1");
+}
+
 function plain(text) {
-  return SAME_THING.reduce((result, [from, to]) => result.replace(from, to), searchable(text));
+  return SAME_THING.reduce((result, [from, to]) => result.replace(from, to), singular(searchable(text)));
 }
 
 function wordsIn(text) {
@@ -90,16 +98,26 @@ const FILLER = [
   "work", "worker",
 ];
 
+// The words as a listing writes them: "customer support" still has "support" here, and "full-stack" has "stack".
+// "On-site" and "full-time" stay whole, or "site engineer" would find every on-site engineer.
+function asWritten(text) {
+  return searchable(text.replace(/\b(on|full|part)[- ](site|time)\b/gi, "$1$2").replaceAll("-", " "));
+}
+
 // One pattern per word typed: the start of a word in the listing, or another name for it.
 function searchPatterns(query) {
   const words = wordsIn(query);
+  const plurals = new Map((searchable(query).match(/[a-z]+/g) ?? []).map((word) => [singular(word), word]));
   const telling = words.filter((word) => !FILLER.includes(word));
 
   return (telling.length ? telling : words).map((word) => {
     // These find whole words only: "intern" isn't "internal".
-    const spellings = ALSO_FINDS.has(word)
-      ? `(?:${[word, ...ALSO_FINDS.get(word)].join("|")})s?(?![a-z0-9])`
-      : word.replace(/[.+]/g, "\\$&");
+    if (ALSO_FINDS.has(word)) {
+      return new RegExp(`(?:^|[^a-z0-9])(?:${[word, ...ALSO_FINDS.get(word)].join("|")})s?(?![a-z0-9])`);
+    }
+    // "cars" finds "car", but not "care".
+    const typed = plurals.get(word) ?? word;
+    const spellings = typed === word ? word.replace(/[.+]/g, "\\$&") : `(?:${typed}|${word}(?![a-z0-9]))`;
     return new RegExp(`(?:^|[^a-z0-9])${spellings}`);
   });
 }
@@ -110,7 +128,7 @@ export function findJobs(jobs, { query = "", field = "", setup = "" } = {}, now 
   const patterns = searchPatterns(query);
   const words = JOB_FIELDS.find(({ label }) => label === field)?.words;
   const found = (text) => {
-    const searched = plain(text);
+    const searched = `${asWritten(text)} ${plain(text)}`;
     return patterns.every((pattern) => pattern.test(searched));
   };
 
