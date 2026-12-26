@@ -14,7 +14,6 @@ import { v } from "convex/values";
 import { findDescription } from "./lib/jobView";
 
 import {
-  dedupeJobs,
   LEVER_EMPLOYERS,
   normalizeHimalayas,
   normalizeJobicy,
@@ -135,9 +134,8 @@ export const syncAll = internalAction({
       if (result.status === "rejected") console.error(`Job source ${SOURCE_ORDER[i]} failed:`, result.reason);
     });
 
-    const jobs = dedupeJobs(
-      results.flatMap((result) => (result.status === "fulfilled" ? result.value : []))
-    );
+    // A reposted job is stored next to the first one, which people may have saved. The lists show it once.
+    const jobs = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
 
     const saved = [];
     for (let i = 0; i < jobs.length; i += BATCH_SIZE) {

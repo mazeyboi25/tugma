@@ -82,7 +82,8 @@ export function createBackend() {
 
     const chain = {
       withIndex(name, build) {
-        index = schema.tables[table][" indexes"]().find(({ indexDescriptor }) => indexDescriptor === name).fields;
+        // Every table has this one built in.
+        index = name === "by_creation_time" ? [] : schema.tables[table][" indexes"]().find(({ indexDescriptor }) => indexDescriptor === name).fields;
         const range = new Proxy({}, {
           get: (_, op) => (field, value) => {
             conditions.push([op, field, value]);

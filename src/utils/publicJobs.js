@@ -1,3 +1,5 @@
+import { dedupeJobs } from "../../convex/lib/jobSources.js";
+
 // Job sources name the same field in different ways, and some employers use internal team names,
 // so each field lists words to look for in a job's tags and title.
 export const JOB_FIELDS = [
@@ -132,11 +134,12 @@ export function findJobs(jobs, { query = "", field = "", setup = "" } = {}, now 
     return patterns.every((pattern) => pattern.test(searched));
   };
 
-  const open = jobs.filter((job) => {
+  // Duplicates go last: an expired copy must not hide one that is still open.
+  const open = dedupeJobs(jobs.filter((job) => {
     if (job.expiresAt && job.expiresAt <= now) return false;
     if (setup && job.setup !== setup) return false;
     return !words || [job.title, ...job.tags].some((text) => words.test(text));
-  });
+  }));
   if (!patterns.length) return open;
 
   const inTitle = new Set(open.filter((job) => found(job.title)));

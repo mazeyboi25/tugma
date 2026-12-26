@@ -13,4 +13,10 @@ crons.daily(
   internal.jobSync.syncAll
 );
 
+crons.daily(
+  "forget the limits of deleted accounts",
+  { hourUTC: 19, minuteUTC: 30 },
+  internal.users.forgetLimits
+);
+
 export default crons;

@@ -112,9 +112,21 @@ test("replacing a resume keeps the old file's address, once", async () => {
   const ana = (await backend.db.query("users").collect()).find((user) => user.clerkId === "ana");
   const save = (storageKey) => backend.run("resumes:saveMetadata", { ...PDF, storageKey }, "ana");
   await backend.db.insert("resumes", { userId: ana._id, ...PDF, storageKey: "resumes/ana/old.pdf", createdAt: 0, updatedAt: 0 });
+  await backend.db.insert("resumeFiles", { userId: ana._id, storageKey: "resumes/ana/new.pdf" }); // as an upload does
 
   for (const key of ["resumes/ana/new.pdf", "resumes/ana/old.pdf", "resumes/ana/new.pdf"]) await save(key);
-  assert.deepEqual((await backend.db.query("resumeFiles").collect()).map((file) => file.storageKey), ["resumes/ana/old.pdf", "resumes/ana/new.pdf"]);
+  assert.deepEqual((await backend.db.query("resumeFiles").collect()).map((file) => file.storageKey), ["resumes/ana/new.pdf", "resumes/ana/old.pdf"]);
+});
+
+test("only a file Tugma gave an address to can be recorded as a resume", async () => {
+  const { backend } = await twoPeople();
+  const { storageKey } = await backend.run("resumeStorage:createUploadUrl", PDF, "ana");
+  const save = (key, who) => backend.run("resumes:saveMetadata", { ...PDF, storageKey: key }, who);
+
+  await assert.rejects(save("resumes/ana/made-up.pdf", "ana"), /Upload the file first/);
+  await assert.rejects(save(storageKey, "ben"), /Upload the file first/);
+  await save(storageKey, "ana");
+  assert.equal(backend.rows("resumeFiles").length, 1);
 });
 
 test("the resume improver stops at the free trial's limit", async (t) => {
@@ -178,6 +190,41 @@ test("deleting an account removes everything of that person's and nothing of any
   assert.deepEqual(backend.rows("users").map(({ clerkId }) => clerkId), ["ben"]);
   for (const table of personal) assert.ok(backend.rows(table).every(({ userId }) => userId === ben._id), table);
   assert.equal(bens(), before);
+});
+
+test("deleting an account doesn't reset its limits, and they are forgotten within 30 days", async (t) => {
+  const { backend } = await twoPeople();
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 0, 1, 1) });
+  t.mock.method(S3Client.prototype, "send", async () => {});
+  const upload = () => backend.run("resumeStorage:createUploadUrl", PDF, "ana");
+  const improve = () => backend.run("improver:claimRun", { clerkId: "ana" });
+  await backend.run("resumes:claimReadSlot", { clerkId: "ana" });
+  const restart = async () => {
+    await backend.run("resumeStorage:deleteAccountData", {}, "ana");
+    await backend.run("users:ensureCurrentUser", {}, "ana");
+  };
+
+  for (let i = 0; i < 10; i++) {
+    await upload();
+    if (i < 5) assert.equal(await improve(), "ok");
+    await restart();
+    t.mock.timers.tick(MINUTE);
+  }
+  await assert.rejects(upload(), /at most 10/);
+  assert.equal(await improve(), "ended");
+  assert.equal(backend.rows("users").find(({ clerkId }) => clerkId === "ana").resumeReads.count, 1);
+  assert.equal(backend.rows("usedLimits").length, 0, "back on the account");
+
+  await backend.run("resumeStorage:deleteAccountData", {}, "ana");
+  const [kept] = backend.rows("usedLimits");
+  assert.ok(!("name" in kept) && !("email" in kept));
+
+  t.mock.timers.tick(28 * DAY);
+  await backend.run("users:forgetLimits");
+  assert.equal(backend.rows("usedLimits").length, 1);
+  t.mock.timers.tick(2 * DAY - MINUTE);
+  await backend.run("users:forgetLimits");
+  assert.equal(backend.rows("usedLimits").length, 0);
 });
 
 test("several skills can be added at once, without repeats, within the limits", async () => {

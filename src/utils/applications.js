@@ -3,6 +3,14 @@ export function todayISO() {
   return new Date().toLocaleDateString("en-CA");
 }
 
+// What to save from the panel: only fields edited there, so newer changes from another device stay.
+export function applicationChanges(application, edits) {
+  const fields = application.status === "Withdrawn" ? ["notes"] : ["status", "followUpOn", "notes"];
+  return Object.fromEntries(
+    fields.filter((name) => name in edits && edits[name] !== (application[name] ?? "")).map((name) => [name, edits[name]])
+  );
+}
+
 // Follow-ups only matter while the application is still open.
 export function isFollowUpDue({ status, followUpOn }, today) {
   return Boolean(followUpOn) && followUpOn <= today && status !== "Withdrawn" && status !== "Not selected";

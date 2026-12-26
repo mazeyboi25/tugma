@@ -33,6 +33,7 @@ function DeleteAccount() {
     <section className="delete-account">
       <h2>Delete your account</h2>
       <p>This deletes your profile and everything on it, your resume, saved jobs, applications and sign-in for good.</p>
+      <p>For 30 days Tugma also keeps your account ID and how much you used the resume tools, so deleting an account doesn't reset its limits. Your name, email and resume aren't part of that.</p>
       <button type="button" aria-disabled={deleting} onClick={handleDelete}>
         {deleting ? "Deleting…" : "Delete my account"}
       </button>

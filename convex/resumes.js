@@ -97,10 +97,7 @@ export const saveMetadata =
 
       mimeType: v.string(),
 
-      storageKey:
-        v.optional(
-          v.string()
-        ),
+      storageKey: v.string(),
     },
 
     handler: async (
@@ -112,8 +109,14 @@ export const saveMetadata =
 
       checkText("File name", args.fileName, LIMITS.short);
       checkText("File type", args.mimeType, LIMITS.short);
-      if (args.storageKey !== undefined) {
-        checkText("Storage key", args.storageKey, LIMITS.url);
+
+      const files = await ctx.db
+        .query("resumeFiles")
+        .withIndex("by_user_id", (q) => q.eq("userId", user._id))
+        .collect();
+      // Made-up addresses would each be kept below, without limit.
+      if (!files.some((file) => file.storageKey === args.storageKey)) {
+        throw new Error("Upload the file first");
       }
 
       const existing =
@@ -136,11 +139,7 @@ export const saveMetadata =
       if (existing) {
         // Keep the old file's address until the account goes, in case the browser never deletes it.
         const { storageKey } = existing;
-        const files = await ctx.db
-          .query("resumeFiles")
-          .withIndex("by_user_id", (q) => q.eq("userId", user._id))
-          .collect();
-        if (storageKey && storageKey !== args.storageKey && !files.some((file) => file.storageKey === storageKey)) {
+        if (storageKey && !files.some((file) => file.storageKey === storageKey)) {
           await ctx.db.insert("resumeFiles", { userId: user._id, storageKey });
         }
 
@@ -219,6 +218,14 @@ async function claimSlot(ctx, clerkId, field, cooldownMs) {
   return user;
 }
 
+// Counts one more use today, in Philippine time, up to `most`.
+async function claimDaily(ctx, user, field, most, refusal) {
+  const day = manilaDate(Date.now());
+  const count = user[field]?.day === day ? user[field].count : 0;
+  if (count === most) throw new Error(refusal);
+  await ctx.db.patch(user._id, { [field]: { day, count: count + 1 } });
+}
+
 const UPLOADS_PER_DAY = 10;
 
 // Called by resumeStorage.createUploadUrl before signing.
@@ -226,17 +233,9 @@ export const claimUploadSlot = internalMutation({
   args: { clerkId: v.string(), storageKey: v.string() },
 
   handler: async (ctx, { clerkId, storageKey }) => {
-    const { _id: userId } = await claimSlot(ctx, clerkId, "lastResumeUploadAt", 30 * 1000);
-
-    const today = await ctx.db
-      .query("resumeFiles")
-      .withIndex("by_user_id", (q) => q.eq("userId", userId).gt("_creationTime", Date.now() - 24 * 60 * 60 * 1000))
-      .take(UPLOADS_PER_DAY);
-    if (today.length === UPLOADS_PER_DAY) {
-      throw new Error(`You can upload at most ${UPLOADS_PER_DAY} files a day`);
-    }
-
-    await ctx.db.insert("resumeFiles", { userId, storageKey });
+    const user = await claimSlot(ctx, clerkId, "lastResumeUploadAt", 30 * 1000);
+    await claimDaily(ctx, user, "resumeUploads", UPLOADS_PER_DAY, `You can upload at most ${UPLOADS_PER_DAY} files a day`);
+    await ctx.db.insert("resumeFiles", { userId: user._id, storageKey });
   },
 });
 
@@ -254,15 +253,8 @@ export const claimReadSlot = internalMutation({
   args: { clerkId: v.string() },
 
   handler: async (ctx, { clerkId }) => {
-    const { _id, resumeReads } = await claimSlot(ctx, clerkId, "lastResumeReadAt", 10 * 1000);
-
-    const day = manilaDate(Date.now());
-    const count = resumeReads?.day === day ? resumeReads.count : 0;
-    if (count === READS_PER_DAY) {
-      throw new Error(`Tugma can read a resume at most ${READS_PER_DAY} times a day`);
-    }
-
-    await ctx.db.patch(_id, { resumeReads: { day, count: count + 1 } });
+    const user = await claimSlot(ctx, clerkId, "lastResumeReadAt", 10 * 1000);
+    await claimDaily(ctx, user, "resumeReads", READS_PER_DAY, `Tugma can read a resume at most ${READS_PER_DAY} times a day`);
   },
 });
 

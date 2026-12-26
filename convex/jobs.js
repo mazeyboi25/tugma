@@ -91,8 +91,8 @@ export const listOpen =
   });
 
 // The job list, for visitors and signed-in people alike. No sign-in check or clock here, so
-// Convex can serve everyone the same cached copy; the page hides expired jobs using expiresAt
-// and works out matches itself.
+// Convex can serve everyone the same cached copy; the page hides expired jobs (using expiresAt)
+// and duplicates, and works out matches itself.
 export const listPublic =
   query({
     args: {},
@@ -105,7 +105,7 @@ export const listPublic =
           .order("desc")
           .take(JOBS_CONSIDERED);
 
-      return dedupeJobs(jobs).map((job) => {
+      return jobs.map((job) => {
         const view = toJobView(job, []);
 
         // Descriptions are most of the data and only the job page shows them.

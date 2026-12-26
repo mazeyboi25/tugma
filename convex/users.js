@@ -8,6 +8,14 @@ import {
   query,
 } from "./_generated/server";
 
+import { usageLimits } from "./schema";
+
+// The limits this row has used so far, or null when there are none.
+function limitsOf(row) {
+  const used = Object.keys(usageLimits).filter((field) => row?.[field] !== undefined);
+  return used.length > 0 ? Object.fromEntries(used.map((field) => [field, row[field]])) : null;
+}
+
 export const ensureCurrentUser =
   mutation({
     args: {},
@@ -58,9 +66,18 @@ export const ensureCurrentUser =
         return existing._id;
       }
 
+      // Back after deleting their data: the limits they had used still count.
+      const returning = await ctx.db
+        .query("usedLimits")
+        .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+        .unique();
+      if (returning) await ctx.db.delete(returning._id);
+
       return await ctx.db.insert(
         "users",
         {
+          ...limitsOf(returning),
+
           clerkId:
             identity.subject,
 
@@ -135,5 +152,24 @@ export const deleteData =
       }
 
       await ctx.db.delete(user._id);
+
+      const limits = limitsOf(user);
+      if (limits) await ctx.db.insert("usedLimits", { clerkId, ...limits });
+    },
+  });
+
+// The delete screen promises 30 days, and this runs once a day (see crons.js).
+const KEEP_LIMITS_MS = 29 * 24 * 60 * 60 * 1000;
+
+export const forgetLimits =
+  internalMutation({
+    args: {},
+
+    handler: async (ctx) => {
+      const old = await ctx.db
+        .query("usedLimits")
+        .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - KEEP_LIMITS_MS))
+        .collect();
+      for (const row of old) await ctx.db.delete(row._id);
     },
   });

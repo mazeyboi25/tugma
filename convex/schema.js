@@ -7,6 +7,28 @@ import {
   v,
 } from "convex/values";
 
+const dailyCount = v.optional(v.object({ day: v.string(), count: v.number() }));
+
+export const usageLimits = {
+  // Throttle uploading, reading and opening a resume (see claimSlot in resumes.js).
+  lastResumeUploadAt: v.optional(v.number()),
+  lastResumeReadAt: v.optional(v.number()),
+  lastResumeOpenAt: v.optional(v.number()),
+
+  // Uploads and reads so far on that day (see claimDaily in resumes.js).
+  resumeUploads: dailyCount,
+  resumeReads: dailyCount,
+
+  // Resume improver trial (see convex/lib/improver.js).
+  improver: v.optional(
+    v.object({
+      runs: v.number(),
+      startedAt: v.number(),
+      lastRunAt: v.number(),
+    })
+  ),
+};
+
 export default defineSchema({
   users: defineTable({
     clerkId: v.string(),
@@ -23,39 +45,18 @@ export default defineSchema({
       v.string()
     ),
 
-    // Throttles presigned resume uploads (see resumes.claimUploadSlot).
-    lastResumeUploadAt: v.optional(
-      v.number()
-    ),
-
-    // Throttles reading a resume's text (see resumes.claimReadSlot).
-    lastResumeReadAt: v.optional(
-      v.number()
-    ),
-
-    // Reads so far on that day (see resumes.claimReadSlot).
-    resumeReads: v.optional(
-      v.object({
-        day: v.string(),
-        count: v.number(),
-      })
-    ),
-
-    // Throttles links to open a resume (see resumes.claimOpenSlot).
-    lastResumeOpenAt: v.optional(
-      v.number()
-    ),
-
-    // Resume improver trial (see convex/lib/improver.js).
-    improver: v.optional(
-      v.object({
-        runs: v.number(),
-        startedAt: v.number(),
-        lastRunAt: v.number(),
-      })
-    ),
+    ...usageLimits,
 
     createdAt: v.number(),
+  }).index(
+    "by_clerk_id",
+    ["clerkId"]
+  ),
+
+  // What a deleted account had used, so deleting it doesn't reset the limits (see users.deleteData).
+  usedLimits: defineTable({
+    clerkId: v.string(),
+    ...usageLimits,
   }).index(
     "by_clerk_id",
     ["clerkId"]

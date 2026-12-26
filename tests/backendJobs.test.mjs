@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { findJobs } from "../src/utils/publicJobs.js";
 import { createBackend } from "./backend.mjs";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -136,6 +137,21 @@ test("a Himalayas job we stop seeing stays for a week, because we only read the 
   const result = await runUpdate(t, backend, [raw(1)], [{ id: 2, jobTitle: "Job 2", companyName: "Acme", url: "https://jobicy.com/jobs/2" }]);
   assert.deepEqual(result.failedSources, ["lever"]);
   assert.deepEqual(backend.rows("jobs").map(({ title }) => title).sort(), ["Job 1", "Job 2", "Job further down the feed"]);
+});
+
+test("a saved job stays when the same job is posted again, and the list shows it once", async (t) => {
+  const backend = createBackend();
+  await sync(backend, [listing("https://himalayas.app/1", { title: "Clerk" })], Date.now() - 6 * DAY);
+  const [{ _id: saved }] = backend.rows("jobs");
+
+  await runUpdate(t, backend, [raw(2, { title: "Clerk" }), raw(1, { title: "Clerk" })]);
+  await backend.run("jobSync:removeStale", { olderThan: Date.now() - DAY, sources: ["himalayas"] });
+  assert.ok(await backend.run("jobs:get", { id: saved }));
+  assert.equal(backend.rows("jobs").length, 2);
+
+  const [newest, first] = await backend.run("jobs:listPublic");
+  assert.deepEqual(findJobs([newest, first]).map(({ id }) => id), [newest.id]);
+  assert.deepEqual(findJobs([{ ...newest, expiresAt: 1 }, first]).map(({ id }) => id), [first.id]);
 });
 
 test("a source that suddenly has nothing keeps its listings", async (t) => {
